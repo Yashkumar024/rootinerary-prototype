@@ -17,6 +17,7 @@ export const DEFAULT_PREFS: Prefs = {
   checkFrequency: 'daily',
   checkDays: DEFAULT_CHECK_DAYS.daily,
   reminderTime: 'morning',
+  indoorAir: 'auto',
 };
 
 const initialState: AppState = { onboarded: false, prefs: DEFAULT_PREFS, notebook: [], completions: [] };

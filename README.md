@@ -24,7 +24,9 @@ npm run dev      # http://127.0.0.1:5183
 ## Where things live
 
 - `src/data/` — sample plants, the six climates, and **sample** shops (fictional, clearly labelled).
-- `src/lib/care.ts` — fit scoring and the single watering-interval function used by every screen.
+- `src/lib/care.ts` — fit scoring (space, climate, light, humidity, check-ins, size) and the single watering-interval
+  function used by every screen. Indoor humidity is estimated from the climate (heated winters count as dry) unless
+  the user sets it under Conditions.
 - `src/lib/placeLookup.ts` — place search via OpenStreetMap Nominatim (runs only when the user presses Find,
   per its usage policy; falls back to Open-Meteo's town search) and climate detection from Open-Meteo weather
   records. Both are free with no API key. Only what the user types, or their position if they choose, is sent.

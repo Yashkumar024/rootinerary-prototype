@@ -22,6 +22,8 @@ export interface ClimateNormals {
   temp: number[];
   /** Average rain for each month, mm */
   rain: number[];
+  /** Mean relative humidity for each month, % */
+  humidity: number[];
   years: [number, number];
 }
 
@@ -58,13 +60,18 @@ export async function fetchNormals(lat: number, lon: number, signal?: AbortSigna
   const first = last - 4;
   const url =
     `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}` +
-    `&start_date=${first}-01-01&end_date=${last}-12-31&daily=temperature_2m_mean,precipitation_sum&timezone=GMT`;
+    `&start_date=${first}-01-01&end_date=${last}-12-31&daily=temperature_2m_mean,precipitation_sum,relative_humidity_2m_mean&timezone=GMT`;
   const res = await fetch(url, { signal });
   if (!res.ok) throw new Error(`Weather records failed (${res.status})`);
   const { daily } = (await res.json()) as {
-    daily: { time: string[]; temperature_2m_mean: (number | null)[]; precipitation_sum: (number | null)[] };
+    daily: {
+      time: string[];
+      temperature_2m_mean: (number | null)[];
+      precipitation_sum: (number | null)[];
+      relative_humidity_2m_mean?: (number | null)[];
+    };
   };
-  const sums = Array.from({ length: 12 }, () => ({ t: 0, n: 0, p: 0 }));
+  const sums = Array.from({ length: 12 }, () => ({ t: 0, n: 0, p: 0, h: 0, hn: 0 }));
   daily.time.forEach((day, i) => {
     const m = Number(day.slice(5, 7)) - 1;
     const t = daily.temperature_2m_mean[i];
@@ -74,11 +81,17 @@ export async function fetchNormals(lat: number, lon: number, signal?: AbortSigna
       sums[m].n += 1;
     }
     if (p != null) sums[m].p += p;
+    const h = daily.relative_humidity_2m_mean?.[i];
+    if (h != null) {
+      sums[m].h += h;
+      sums[m].hn += 1;
+    }
   });
   const years = last - first + 1;
   return {
     temp: sums.map((s) => (s.n ? s.t / s.n : NaN)),
     rain: sums.map((s) => s.p / years),
+    humidity: sums.map((s) => (s.hn ? s.h / s.hn : NaN)),
     years: [first, last],
   };
 }
@@ -193,7 +206,15 @@ export function describeNormals(n: ClimateNormals): string {
   const lo = Math.round(Math.min(...n.temp));
   const hi = Math.round(Math.max(...n.temp));
   const rain = Math.round(n.rain.reduce((a, b) => a + b, 0) / 10) * 10;
-  return `Monthly averages ${lo}–${hi} °C, about ${rain.toLocaleString()} mm of rain a year (${n.years[0]}–${n.years[1]} records)`;
+  const hum = humidityRange(n);
+  const humText = hum ? `, humidity ${hum.driest}–${hum.wettest}%` : '';
+  return `Monthly averages ${lo}–${hi} °C, about ${rain.toLocaleString()} mm of rain a year${humText} (${n.years[0]}–${n.years[1]} records)`;
+}
+
+export function humidityRange(n: ClimateNormals): { driest: number; wettest: number } | undefined {
+  const h = n.humidity.filter((x) => Number.isFinite(x));
+  if (h.length < 12) return undefined;
+  return { driest: Math.round(Math.min(...h)), wettest: Math.round(Math.max(...h)) };
 }
 
 export async function locationFromPlace(place: PlaceResult, signal?: AbortSignal): Promise<LocationInfo> {
@@ -208,6 +229,7 @@ export async function locationFromPlace(place: PlaceResult, signal?: AbortSignal
     lon: place.lon,
     seasons: seasonsFromNormals(climate, normals, place.lat),
     climateNote: describeNormals(normals),
+    humidity: humidityRange(normals),
   };
 }
 

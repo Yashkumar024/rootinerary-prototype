@@ -4,7 +4,7 @@ import { FitBadge, SaveButton } from '../components/ui';
 import { monthRange, seasonFor } from '../data/locations';
 import { plantById } from '../data/plants';
 import { assessPlant, everyDaysText, feedingActive, waterInterval } from '../lib/care';
-import { CHECK_GAP, CHECK_LABEL, DIFFICULTY_HINT, DIFFICULTY_LABEL, LIGHT_LABEL, PLANT_SIZE_HINT, SIZE_LABEL, SPACE_LABEL } from '../lib/labels';
+import { CHECK_GAP, CHECK_LABEL, DIFFICULTY_HINT, DIFFICULTY_LABEL, HUMIDITY_NEED_HINT, HUMIDITY_NEED_LABEL, LIGHT_LABEL, PLANT_SIZE_HINT, SIZE_LABEL, SPACE_LABEL } from '../lib/labels';
 import { useStore } from '../lib/store';
 import type { CheckFrequency, Space } from '../types';
 
@@ -132,6 +132,13 @@ export function PlantDetail({ id }: { id: string }) {
           <div>
             <dt>Light</dt>
             <dd>{plant.light.map((l) => LIGHT_LABEL[l]).join(', ')}</dd>
+          </div>
+          <div>
+            <dt>Humidity</dt>
+            <dd>
+              {HUMIDITY_NEED_LABEL[plant.humidity]}
+              <span className="dd-sub">{HUMIDITY_NEED_HINT[plant.humidity]}</span>
+            </dd>
           </div>
           <div>
             <dt>Watering right now</dt>

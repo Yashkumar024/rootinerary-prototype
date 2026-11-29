@@ -1,9 +1,10 @@
 import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
 import { CLIMATES, hemisphereSeasons, seasonFor } from '../data/locations';
 import { PLANTS } from '../data/plants';
-import { assessPlant } from '../lib/care';
+import { assessPlant, estimateIndoorAir } from '../lib/care';
 import { locationFromPlace, reversePlace, searchAddress, type PlaceResult } from '../lib/placeLookup';
 import {
+  AIR_LABEL,
   CHECK_HINT,
   CHECK_LABEL,
   DEFAULT_CHECK_DAYS,
@@ -15,7 +16,7 @@ import {
   SPACE_HINT,
   SPACE_LABEL,
 } from '../lib/labels';
-import type { CheckFrequency, ClimateId, Light, LocationInfo, Prefs, Shelter, SizeOption, Space } from '../types';
+import type { CheckFrequency, ClimateId, IndoorAir, Light, LocationInfo, Prefs, Shelter, SizeOption, Space } from '../types';
 import { Icon } from './Icon';
 import { PlantArt } from './PlantArt';
 import { ChoiceGroup, FitBadge } from './ui';
@@ -325,7 +326,26 @@ export function ConditionsSection({ prefs, update }: { prefs: Prefs; update: Upd
           onChange={(v) => update({ sheltered: v as Shelter })}
         />
       )}
+      {prefs.spaces.includes('indoor') && <IndoorAirChoice prefs={prefs} update={update} />}
     </div>
+  );
+}
+
+function IndoorAirChoice({ prefs, update }: { prefs: Prefs; update: Update }) {
+  const guess = estimateIndoorAir(prefs.location);
+  return (
+    <ChoiceGroup<IndoorAir>
+      legend="How does the air feel indoors?"
+      description="Heating and air-con dry the air, which ferns and other humidity-lovers dislike. Think of the driest time of year."
+      options={[
+        { value: 'auto', label: 'Not sure — estimate it', hint: `Our guess for ${prefs.location.name}: ${AIR_LABEL[guess.level].toLowerCase()} (${guess.why})` },
+        { value: 'dry', label: 'Dry', hint: 'Heating or air-con much of the year; static, dry skin' },
+        { value: 'average', label: 'Average', hint: 'Neither noticeably dry nor damp' },
+        { value: 'humid', label: 'Humid', hint: 'A bathroom or kitchen spot, or a humid climate without air-con' },
+      ]}
+      value={prefs.indoorAir ?? 'auto'}
+      onChange={(v) => update({ indoorAir: v as IndoorAir })}
+    />
   );
 }
 

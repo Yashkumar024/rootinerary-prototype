@@ -1,6 +1,31 @@
 import { climateGroup, seasonFor } from '../data/locations';
-import type { Light, LocationInfo, Plant, Prefs, Season, SizeOption, Space } from '../types';
+import type { AirLevel, Light, LocationInfo, Plant, Prefs, Season, SizeOption, Space } from '../types';
 import { CHECK_GAP, CHECK_LABEL, LIGHT_LABEL, SPACE_LABEL } from './labels';
+
+const airFromPercent = (rh: number): AirLevel => (rh < 45 ? 'dry' : rh < 65 ? 'average' : 'humid');
+
+/**
+ * Outdoor air in the driest part of the year: from weather records when we have them,
+ * otherwise a typical value for the climate.
+ */
+export function outdoorAir(loc: LocationInfo): AirLevel {
+  if (loc.humidity) return airFromPercent(loc.humidity.driest);
+  return ({ 'tropical-wet': 'humid', 'hot-monsoon': 'average', 'hot-dry': 'dry', mediterranean: 'average', temperate: 'average', 'cold-winter': 'average' } as const)[loc.climate];
+}
+
+/** Best guess at indoor air in the driest part of the year, and why. */
+export function estimateIndoorAir(loc: LocationInfo): { level: AirLevel; why: string } {
+  // Heating warms winter air without adding moisture, so heated rooms get very dry.
+  if (loc.climate === 'cold-winter') return { level: 'dry', why: 'heating dries indoor air in winter' };
+  if (loc.climate === 'temperate') return { level: 'average', why: 'heating dries the air a little in winter' };
+  const out = outdoorAir(loc);
+  if (loc.humidity) return { level: out, why: `the driest month averages ${loc.humidity.driest}% humidity outside` };
+  return { level: out, why: 'typical for this climate' };
+}
+
+export function indoorAir(prefs: Prefs): AirLevel {
+  return prefs.indoorAir && prefs.indoorAir !== 'auto' ? prefs.indoorAir : estimateIndoorAir(prefs.location).level;
+}
 
 const LIGHT_ORDER: Light[] = ['low', 'medium', 'bright', 'sun'];
 const SIZE_ORDER: SizeOption[] = ['small', 'medium', 'large'];
@@ -105,6 +130,31 @@ function assessPlacement(plant: Plant, prefs: Prefs, placement: Space): Assessme
         ? 'Prefers more light than your spot gets'
         : 'May scorch in strong sun — a sheer curtain or some shade helps',
     );
+  }
+
+  // Humidity: indoors depends on the room (heating, AC); outside on the local climate.
+  const air = placement === 'indoor' ? indoorAir(prefs) : outdoorAir(loc);
+  const where = placement === 'indoor' ? 'your rooms' : `${city}’s air`;
+  if (plant.humidity === 'high') {
+    if (air === 'humid') reasons.push('Enjoys the humid air');
+    else if (air === 'average') {
+      minor++;
+      cautions.push('Likes more humidity than most homes have — grouping plants or a tray of wet pebbles helps');
+    } else {
+      major++;
+      cautions.push(
+        placement === 'indoor' && loc.climate === 'cold-winter'
+          ? 'Needs humid air — heated winter rooms are usually too dry for it'
+          : `Needs humid air — ${where} ${placement === 'indoor' ? 'are' : 'is'} usually too dry for it`,
+      );
+    }
+  } else if (plant.humidity === 'moderate') {
+    if (air === 'dry') {
+      minor++;
+      cautions.push('Leaf tips may brown in dry air — keep it away from heaters and air-con vents');
+    }
+  } else if (air === 'dry') {
+    reasons.push(placement === 'indoor' ? 'Copes with dry, heated or air-conditioned rooms' : 'Copes with dry air');
   }
 
   // Check-in rhythm

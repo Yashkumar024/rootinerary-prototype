@@ -1,4 +1,4 @@
-import type { CheckFrequency, Difficulty, Health, Light, Shelter, SizeOption, Space, TaskKind } from '../types';
+import type { AirLevel, CheckFrequency, Difficulty, Health, HumidityNeed, Light, Shelter, SizeOption, Space, TaskKind } from '../types';
 
 export const SPACE_LABEL: Record<Space, string> = {
   indoor: 'Indoors',
@@ -114,4 +114,22 @@ export const TASK_HINT: Record<TaskKind, string> = {
   water: 'Check the soil first — water only if it feels dry as described.',
   feed: 'Use diluted feed on moist soil.',
   check: 'Look under leaves, turn the pot, remove any dead leaves.',
+};
+
+export const HUMIDITY_NEED_LABEL: Record<HumidityNeed, string> = {
+  any: 'Copes with dry air',
+  moderate: 'Prefers some humidity',
+  high: 'Needs humid air',
+};
+
+export const HUMIDITY_NEED_HINT: Record<HumidityNeed, string> = {
+  any: 'Fine in heated or air-conditioned rooms',
+  moderate: 'Leaf tips may brown in very dry rooms',
+  high: 'Struggles below about 50% humidity',
+};
+
+export const AIR_LABEL: Record<AirLevel, string> = {
+  dry: 'Dry',
+  average: 'Average',
+  humid: 'Humid',
 };

@@ -39,6 +39,8 @@ export interface LocationInfo {
   custom?: boolean;
   /** Set when the climate was worked out from weather records for a looked-up place */
   climateNote?: string;
+  /** Monthly mean outdoor relative humidity (%) from weather records */
+  humidity?: { driest: number; wettest: number };
 }
 
 export type ArtForm =
@@ -67,6 +69,12 @@ export interface PlantArt {
   tint: string;
 }
 
+/** How much moisture in the air a plant needs: copes with dry air, prefers moderate, or needs humid air */
+export type HumidityNeed = 'any' | 'moderate' | 'high';
+/** How humid the air is where a plant lives */
+export type AirLevel = 'dry' | 'average' | 'humid';
+export type IndoorAir = 'auto' | AirLevel;
+
 export interface Plant {
   id: string;
   name: string;
@@ -83,6 +91,7 @@ export interface Plant {
   waterEveryDays: number;
   /** Longest comfortable gap between check-ins in its busiest season */
   maxGapDays: number;
+  humidity: HumidityNeed;
   /** Climates where it can live outdoors all year */
   outdoorClimates: ClimateId[];
   needsShelter?: boolean;
@@ -103,6 +112,8 @@ export interface Prefs {
   /** Weekdays (0 = Sunday) for few-weekly / weekend rhythms */
   checkDays: number[];
   reminderTime: ReminderTime;
+  /** Indoor air humidity; 'auto' estimates it from the climate and weather records */
+  indoorAir: IndoorAir;
 }
 
 export type TaskKind = 'water' | 'feed' | 'check';
