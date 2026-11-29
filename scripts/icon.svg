@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <rect width="1024" height="1024" fill="#C8EA3E"/>
+  <g transform="translate(512 512)">
+    <g fill="#1F4D33">
+      <ellipse cx="0" cy="-150" rx="118" ry="150" transform="rotate(0)"/>
+      <ellipse cx="0" cy="-150" rx="118" ry="150" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-150" rx="118" ry="150" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-150" rx="118" ry="150" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-150" rx="118" ry="150" transform="rotate(288)"/>
+    </g>
+    <circle r="92" fill="#18201A"/>
+    <circle r="36" fill="#C8EA3E"/>
+  </g>
+</svg>

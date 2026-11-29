@@ -1,0 +1,150 @@
+export type Space = 'indoor' | 'balcony' | 'outdoor';
+export type Light = 'low' | 'medium' | 'bright' | 'sun';
+export type SizeOption = 'small' | 'medium' | 'large';
+export type CheckFrequency = '12h' | 'daily' | 'few-weekly' | 'weekends';
+export type Shelter = 'yes' | 'partly' | 'no';
+export type Difficulty = 'easy' | 'moderate' | 'attentive';
+export type ReminderTime = 'morning' | 'evening';
+
+export type ClimateId =
+  | 'hot-monsoon'
+  | 'tropical-wet'
+  | 'hot-dry'
+  | 'mediterranean'
+  | 'temperate'
+  | 'cold-winter';
+
+export type ClimateGroup = 'warm' | 'cool';
+
+export type SeasonKey = 'hot' | 'monsoon' | 'cool' | 'spring' | 'summer' | 'autumn' | 'winter';
+
+export interface Season {
+  key: SeasonKey;
+  label: string;
+  /** Calendar months 1–12 */
+  months: number[];
+  summary: string;
+  /** Multiplier on a plant's base watering interval */
+  waterFactor: { indoor: number; outdoor: number };
+}
+
+export interface LocationInfo {
+  id: string;
+  name: string;
+  region: string;
+  climate: ClimateId;
+  lat?: number;
+  lon?: number;
+  seasons: Season[];
+  custom?: boolean;
+}
+
+export type ArtForm =
+  | 'sword'
+  | 'trailing'
+  | 'split'
+  | 'zz'
+  | 'herb'
+  | 'flowering'
+  | 'rosette'
+  | 'grass'
+  | 'fern'
+  | 'coin'
+  | 'lily'
+  | 'spikes'
+  | 'palm'
+  | 'needles'
+  | 'pinnate';
+
+export interface PlantArt {
+  form: ArtForm;
+  leaf: string;
+  leafDark: string;
+  accent?: string;
+  pot: 'terracotta' | 'cream' | 'sage' | 'charcoal';
+  tint: string;
+}
+
+export interface Plant {
+  id: string;
+  name: string;
+  botanical: string;
+  otherNames?: string;
+  blurb: string;
+  description: string;
+  art: PlantArt;
+  spaces: Space[];
+  light: Light[];
+  size: SizeOption;
+  difficulty: Difficulty;
+  /** Base watering interval in days, before seasonal adjustment */
+  waterEveryDays: number;
+  /** Longest comfortable gap between check-ins in its busiest season */
+  maxGapDays: number;
+  /** Climates where it can live outdoors all year */
+  outdoorClimates: ClimateId[];
+  needsShelter?: boolean;
+  feedEveryDays: number | null;
+  feedPausedIn: SeasonKey[];
+  petNote: string;
+  care: { water: string; light: string; soil: string; feeding: string; watchFor: string };
+  seasons: Record<SeasonKey, string>;
+}
+
+export interface Prefs {
+  location: LocationInfo;
+  spaces: Space[];
+  light: Light;
+  size: SizeOption;
+  sheltered: Shelter;
+  checkFrequency: CheckFrequency;
+  /** Weekdays (0 = Sunday) for few-weekly / weekend rhythms */
+  checkDays: number[];
+  reminderTime: ReminderTime;
+}
+
+export type TaskKind = 'water' | 'feed' | 'check';
+export type Health = 'thriving' | 'okay' | 'needs-look';
+
+export interface NotebookEntry {
+  id: string;
+  plantId: string;
+  savedAt: string; // YYYY-MM-DD
+  placement: Space;
+  spot: string;
+  health: Health | null;
+  notes: string;
+  lastDone: Partial<Record<TaskKind, string>>;
+  snoozedUntil: Partial<Record<TaskKind, string>>;
+  reminders: Record<TaskKind, boolean>;
+  /** Days added to (or removed from) the watering rhythm */
+  waterAdjust: number;
+}
+
+export interface Completion {
+  entryId: string;
+  kind: TaskKind;
+  date: string;
+}
+
+export interface AppState {
+  onboarded: boolean;
+  prefs: Prefs;
+  notebook: NotebookEntry[];
+  completions: Completion[];
+}
+
+export type ShopKind = 'Nursery' | 'Plant shop' | 'Garden centre' | 'Weekend market';
+
+export interface Shop {
+  id: string;
+  name: string;
+  kind: ShopKind;
+  address: string;
+  distanceKm: number;
+  /** index 0 = Sunday; null = closed; ["09:00","19:00"] */
+  hours: ([string, string] | null)[];
+  carries: string[];
+  note: string;
+  map: { x: number; y: number };
+}

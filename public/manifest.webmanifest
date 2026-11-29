@@ -1,0 +1,17 @@
+{
+  "name": "Rootinerary — plant guide & care notebook",
+  "short_name": "Rootinerary",
+  "description": "Find plants that suit your place, keep a plant notebook, and plan gentle care around your week.",
+  "id": "./",
+  "start_url": "./#/discover",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#EDF1EC",
+  "theme_color": "#EDF1EC",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
