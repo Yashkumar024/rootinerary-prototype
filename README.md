@@ -30,6 +30,9 @@ npm run dev      # http://127.0.0.1:5183
 There are two routes. Both use the same code.
 
 ### 1. Installable web app (works today, no app store)
+Live copy: https://yashkumar024.github.io/rootinerary-prototype/ — publish changes with `npm run deploy`
+(builds and pushes `dist/` to the `gh-pages` branch).
+
 `npm run build` produces `dist/`, a PWA with a manifest, icons and an offline cache.
 Host `dist/` on any HTTPS static host (GitHub Pages, Netlify, Vercel, Cloudflare Pages), then:
 - **iPhone (Safari):** Share → *Add to Home Screen*.

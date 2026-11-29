@@ -12,7 +12,8 @@
     "icons": "node scripts/make-icons.mjs && capacitor-assets generate --ios --android --iconBackgroundColor '#C8EA3E' --splashBackgroundColor '#C8EA3E' --splashBackgroundColorDark '#C8EA3E'",
     "cap:sync": "npm run build && cap sync",
     "ios": "npm run cap:sync && cap open ios",
-    "android": "npm run cap:sync && cap open android"
+    "android": "npm run cap:sync && cap open android",
+    "deploy": "sh scripts/deploy.sh"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
