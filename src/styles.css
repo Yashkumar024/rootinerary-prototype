@@ -291,6 +291,18 @@ svg {
 }
 .brand {
   text-decoration: none;
+  color: inherit;
+  border-radius: var(--r-sm);
+}
+.brand-btn {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.onboarding-brand {
+  margin-bottom: 14px;
 }
 .tab-bar {
   position: fixed;

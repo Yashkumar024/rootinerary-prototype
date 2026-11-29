@@ -1,3 +1,4 @@
+import { HomeLink } from '../components/HomeLink';
 import { Icon } from '../components/Icon';
 import { PlantArt } from '../components/PlantArt';
 import { FitBadge, SaveButton } from '../components/ui';
@@ -52,6 +53,7 @@ export function PlantDetail({ id }: { id: string }) {
           >
             <Icon name="arrowLeft" size={22} />
           </a>
+          <HomeLink />
           <SaveButton plantId={plant.id} name={plant.name} />
         </div>
         <div className="detail-art">

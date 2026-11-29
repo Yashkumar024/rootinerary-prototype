@@ -1,7 +1,7 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Icon } from './components/Icon';
 import { Toast } from './components/ui';
-import { Wordmark } from './components/Wordmark';
+import { HOME_EVENT, HomeLink } from './components/HomeLink';
 import { buildPlan } from './lib/schedule';
 import { navigate, useRoute } from './lib/router';
 import { useStore } from './lib/store';
@@ -24,6 +24,14 @@ export function App() {
   const route = useRoute();
   const { state } = useStore();
   const [first, second] = route.segments;
+  // Bumped when the logo is pressed, so Discover starts fresh (search and filters cleared).
+  const [homeKey, setHomeKey] = useState(0);
+
+  useEffect(() => {
+    const onHome = () => setHomeKey((k) => k + 1);
+    window.addEventListener(HOME_EVENT, onHome);
+    return () => window.removeEventListener(HOME_EVENT, onHome);
+  }, []);
 
   useEffect(() => {
     if (!state.onboarded && first !== 'welcome') navigate('/welcome');
@@ -68,7 +76,7 @@ export function App() {
       screen = <Setup />;
       break;
     default:
-      screen = <Discover key={first} />;
+      screen = <Discover key={`${first}-${homeKey}`} />;
   }
 
   const activeTab = first === 'plant' ? '/discover' : `/${first}`;
@@ -90,9 +98,7 @@ export function App() {
       {!ownHeader && (
         <header className="app-header">
           <div className="container header-inner">
-            <a href="#/discover" className="brand" aria-label="Rootinerary home">
-              <Wordmark />
-            </a>
+            <HomeLink />
             <a
               href="#/setup"
               className={`round-btn setup-link${first === 'setup' ? ' is-active' : ''}`}

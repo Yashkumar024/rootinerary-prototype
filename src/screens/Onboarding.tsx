@@ -55,7 +55,9 @@ export function Onboarding() {
       <div className="welcome">
         <div className="welcome-panel">
           <div className="welcome-top">
-            <Wordmark />
+            <button type="button" className="brand brand-btn" aria-label="Rootinerary — back to the start" onClick={() => setSlide(0)}>
+              <Wordmark />
+            </button>
             <button type="button" className="text-btn" onClick={() => setStep(0)}>
               Skip
             </button>
@@ -113,6 +115,19 @@ export function Onboarding() {
 
   return (
     <div className="onboarding">
+      <div className="onboarding-brand">
+        <button
+          type="button"
+          className="brand brand-btn"
+          aria-label="Rootinerary — back to the start"
+          onClick={() => {
+            setSlide(0);
+            setStep(-1);
+          }}
+        >
+          <Wordmark />
+        </button>
+      </div>
       <div className="onboarding-top">
         <button type="button" className="round-btn" aria-label="Back" onClick={() => setStep(step - 1)}>
           <Icon name="arrowLeft" size={22} />

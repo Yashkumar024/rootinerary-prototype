@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import { Icon } from '../components/Icon';
 import { PlantArt } from '../components/PlantArt';
 import { PlantCard } from '../components/PlantCard';
-import { Wordmark } from '../components/Wordmark';
+import { HomeLink } from '../components/HomeLink';
 import { ChipGroup } from '../components/ui';
 import { seasonFor } from '../data/locations';
 import { PLANTS } from '../data/plants';
@@ -75,9 +75,7 @@ export function Discover() {
   return (
     <div className="screen discover">
       <div className="discover-top">
-        <a href="#/discover" className="brand" aria-label="Rootinerary home">
-          <Wordmark />
-        </a>
+        <HomeLink />
         <div className="top-actions">
           <button
             type="button"
