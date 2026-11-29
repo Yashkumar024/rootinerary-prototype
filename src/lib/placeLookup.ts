@@ -210,3 +210,70 @@ export async function locationFromPlace(place: PlaceResult, signal?: AbortSignal
     climateNote: describeNormals(normals),
   };
 }
+
+/* ---------- Address search (OpenStreetMap Nominatim) ----------
+ * Understands anything from a city to a neighbourhood or full street address.
+ * Its usage policy allows occasional searches the user starts (no search-as-you-type),
+ * so this runs only when the user presses Find.
+ */
+interface NominatimPlace {
+  place_id: number;
+  name?: string;
+  display_name: string;
+  lat: string;
+  lon: string;
+  address?: Record<string, string>;
+}
+
+function fromNominatim(r: NominatimPlace): PlaceResult {
+  const a = r.address ?? {};
+  const name = r.name || r.display_name.split(',')[0];
+  const area = a.suburb || a.neighbourhood || a.quarter || a.city_district;
+  const city = a.city || a.town || a.village || a.municipality || a.county;
+  const parts = [area, city, a.state, a.country].filter((p): p is string => !!p && p !== name);
+  return {
+    id: r.place_id,
+    name,
+    region: [...new Set(parts)].join(', '),
+    lat: Number(r.lat),
+    lon: Number(r.lon),
+  };
+}
+
+const NOMINATIM = 'https://nominatim.openstreetmap.org';
+
+export async function searchAddress(query: string, signal?: AbortSignal): Promise<PlaceResult[]> {
+  try {
+    const url = `${NOMINATIM}/search?q=${encodeURIComponent(query)}&format=jsonv2&addressdetails=1&limit=8&accept-language=en`;
+    const res = await fetch(url, { signal });
+    if (!res.ok) throw new Error(`Search failed (${res.status})`);
+    const places = ((await res.json()) as NominatimPlace[]).map(fromNominatim);
+    // Drop near-duplicates (e.g. a suburb and its railway station).
+    const kept: PlaceResult[] = [];
+    for (const p of places) {
+      if (!kept.some((k) => k.name === p.name && Math.abs(k.lat - p.lat) < 0.03 && Math.abs(k.lon - p.lon) < 0.03)) kept.push(p);
+    }
+    return kept.slice(0, 5);
+  } catch (err) {
+    if ((err as Error).name === 'AbortError') throw err;
+    // Fall back to Open-Meteo's town search (uses the first part, e.g. the town name).
+    return searchPlaces(query.split(',')[0].trim(), signal);
+  }
+}
+
+/** Name the place at a device position (used by "Use my current location"). */
+export async function reversePlace(lat: number, lon: number): Promise<PlaceResult> {
+  try {
+    const url = `${NOMINATIM}/reverse?lat=${lat.toFixed(4)}&lon=${lon.toFixed(4)}&format=jsonv2&zoom=14&addressdetails=1&accept-language=en`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error();
+    const r = (await res.json()) as NominatimPlace;
+    const p = fromNominatim(r);
+    const a = r.address ?? {};
+    // Name it by area rather than a street address.
+    const name = a.suburb || a.neighbourhood || a.city || a.town || a.village || p.name;
+    return { ...p, name, region: p.region.split(', ').filter((x) => x !== name).join(', ') };
+  } catch {
+    return { id: Math.round(lat * 1000) * 100000 + Math.round(lon * 1000), name: 'My location', region: '', lat, lon };
+  }
+}

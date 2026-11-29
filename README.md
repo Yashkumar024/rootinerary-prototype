@@ -9,11 +9,11 @@ npm run dev      # http://127.0.0.1:5183
 
 ## Try the main flow
 
-1. **Welcome** → "Set up my plant guide" (or pick the Uppal / Berlin example).
-2. Choose a location: type any town or city, pick a sample place, describe it yourself ("My town isn't listed"),
-   or use the optional device location. Then spaces, conditions and check-in rhythm.
-   A typed place gets its climate and season months from five years of real weather records, and the
-   best-matching plants appear straight away under "Suits {place}".
+1. **Welcome** → "Get started".
+2. **Where do you live?** Type a city, an area or a full address and press Find (or use your current location).
+   The place's climate and season months come from five years of real weather records, and the
+   best-matching plants appear straight away under "Suits {place}". Offline, you can describe the weather yourself.
+   Then spaces, conditions and check-in rhythm.
 3. **Discover** → filter, toggle "Best matches only", save plants with the bookmark button.
 4. Open a plant for its fit reasons, care guide and season-by-season notes for your location.
 5. **Notebook** → add where it lives, health and notes. Empty notebook offers a starter set.
@@ -23,11 +23,11 @@ npm run dev      # http://127.0.0.1:5183
 
 ## Where things live
 
-- `src/data/` — sample plants, climates/locations, and **sample** shops (fictional, clearly labelled).
+- `src/data/` — sample plants, the six climates, and **sample** shops (fictional, clearly labelled).
 - `src/lib/care.ts` — fit scoring and the single watering-interval function used by every screen.
-- `src/lib/placeLookup.ts` — typed-place search and climate detection via Open-Meteo (free, no API key).
-  Only the typed name and the chosen place are sent; everything else stays on the device. Offline, the
-  sample places and manual entry still work.
+- `src/lib/placeLookup.ts` — place search via OpenStreetMap Nominatim (runs only when the user presses Find,
+  per its usage policy; falls back to Open-Meteo's town search) and climate detection from Open-Meteo weather
+  records. Both are free with no API key. Only what the user types, or their position if they choose, is sent.
 - `src/lib/schedule.ts` — builds the two-week care plan around the user's check-in days.
 - `src/components/PlantArt.tsx` — SVG plant illustrations.
 

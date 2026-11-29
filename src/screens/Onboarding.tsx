@@ -3,9 +3,8 @@ import { Icon } from '../components/Icon';
 import { PlantArt } from '../components/PlantArt';
 import { ConditionsSection, LocationSection, RhythmSection, SpacesSection } from '../components/PreferenceSections';
 import { Wordmark } from '../components/Wordmark';
-import { PRESET_LOCATIONS } from '../data/locations';
 import { plantById } from '../data/plants';
-import { CHECK_LABEL, DEFAULT_CHECK_DAYS, LIGHT_LABEL, SPACE_LABEL } from '../lib/labels';
+import { CHECK_LABEL, LIGHT_LABEL, SPACE_LABEL } from '../lib/labels';
 import { navigate } from '../lib/router';
 import { useStore } from '../lib/store';
 import type { Prefs } from '../types';
@@ -30,41 +29,11 @@ const SLIDES = [
   },
 ];
 
-const QUICK_STARTS: { title: string; detail: string; prefs: Partial<Prefs> }[] = [
-  {
-    title: 'Outdoors in Uppal, Hyderabad',
-    detail: 'Full sun · checking every 12 hours',
-    prefs: {
-      location: PRESET_LOCATIONS[0],
-      spaces: ['outdoor', 'balcony'],
-      light: 'sun',
-      size: 'medium',
-      sheltered: 'partly',
-      checkFrequency: '12h',
-      checkDays: DEFAULT_CHECK_DAYS['12h'],
-      reminderTime: 'evening',
-    },
-  },
-  {
-    title: 'Indoors in Berlin',
-    detail: 'Bright window · checking once a day',
-    prefs: {
-      location: PRESET_LOCATIONS[1],
-      spaces: ['indoor'],
-      light: 'bright',
-      size: 'small',
-      sheltered: 'yes',
-      checkFrequency: 'daily',
-      checkDays: DEFAULT_CHECK_DAYS.daily,
-      reminderTime: 'morning',
-    },
-  },
-];
-
 export function Onboarding() {
   const { state, dispatch } = useStore();
   const [slide, setSlide] = useState(0);
   const [step, setStep] = useState(-1);
+  const [placeChosen, setPlaceChosen] = useState(false);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const update = (p: Partial<Prefs>) => dispatch({ type: 'setPrefs', prefs: p });
 
@@ -101,29 +70,6 @@ export function Onboarding() {
           </div>
           <p className="welcome-body">{s.body}</p>
 
-          {last && (
-            <div className="quick-starts">
-              <p className="eyebrow">Or start from an example</p>
-              {QUICK_STARTS.map((q) => (
-                <button
-                  type="button"
-                  key={q.title}
-                  className="quick-start"
-                  onClick={() => {
-                    update(q.prefs);
-                    setStep(3);
-                  }}
-                >
-                  <span>
-                    <strong>{q.title}</strong>
-                    <span>{q.detail}</span>
-                  </span>
-                  <Icon name="arrowRight" size={18} />
-                </button>
-              ))}
-            </div>
-          )}
-
           <div className="welcome-foot">
             <div className="dots" role="tablist" aria-label="Introduction">
               {SLIDES.map((_, i) => (
@@ -145,7 +91,7 @@ export function Onboarding() {
               <button
                 type="button"
                 className="arrow next"
-                aria-label={last ? 'Set up my plant guide' : 'Next'}
+                aria-label={last ? 'Get started' : 'Next'}
                 onClick={() => (last ? setStep(0) : setSlide(slide + 1))}
               >
                 <Icon name="arrowRight" size={22} />
@@ -154,7 +100,7 @@ export function Onboarding() {
           </div>
           {last && (
             <button type="button" className="btn btn-dark btn-block" onClick={() => setStep(0)}>
-              Set up my plant guide
+              Get started
             </button>
           )}
         </div>
@@ -183,12 +129,12 @@ export function Onboarding() {
 
       <p className="eyebrow">{STEPS[step]}</p>
       <h1 ref={headingRef} tabIndex={-1}>
-        {['Where are you growing?', 'Where will your plants live?', 'Describe the conditions', 'How does your week look?'][step]}
+        {['Where do you live?', 'Where will your plants live?', 'Describe the conditions', 'How does your week look?'][step]}
       </h1>
       <p className="lead">
         {
           [
-            'Your climate shapes which plants can live outside and how care changes through the seasons.',
+            'Type your city, your area or your full address. We look up the weather there to suggest plants and plan their care through the seasons.',
             'Indoors, a balcony, a garden — or a bit of each.',
             'Rough answers are fine. You can refine them any time.',
             'We’ll plan care around the times you’re actually free.',
@@ -196,7 +142,7 @@ export function Onboarding() {
         }
       </p>
 
-      {step === 0 && <LocationSection prefs={prefs} update={update} />}
+      {step === 0 && <LocationSection prefs={prefs} update={update} chosen={placeChosen} onChosen={() => setPlaceChosen(true)} />}
       {step === 1 && <SpacesSection prefs={prefs} update={update} />}
       {step === 2 && <ConditionsSection prefs={prefs} update={update} />}
       {step === 3 && (
@@ -211,8 +157,8 @@ export function Onboarding() {
 
       <div className="onboarding-nav">
         {step < STEPS.length - 1 ? (
-          <button type="button" className="btn btn-lime btn-block" onClick={() => setStep(step + 1)}>
-            Continue <Icon name="arrowRight" size={18} />
+          <button type="button" className="btn btn-lime btn-block" disabled={step === 0 && !placeChosen} onClick={() => setStep(step + 1)}>
+            {step === 0 && !placeChosen ? 'Type where you live to continue' : 'Continue'} <Icon name="arrowRight" size={18} />
           </button>
         ) : (
           <button type="button" className="btn btn-lime btn-block" onClick={finish}>

@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { CLIMATES, hemisphereSeasons, nearestPreset, PRESET_LOCATIONS, seasonFor } from '../data/locations';
+import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
+import { CLIMATES, hemisphereSeasons, seasonFor } from '../data/locations';
 import { PLANTS } from '../data/plants';
 import { assessPlant } from '../lib/care';
-import { locationFromPlace, searchPlaces, type PlaceResult } from '../lib/placeLookup';
+import { locationFromPlace, reversePlace, searchAddress, type PlaceResult } from '../lib/placeLookup';
 import {
   CHECK_HINT,
   CHECK_LABEL,
@@ -21,14 +21,6 @@ import { PlantArt } from './PlantArt';
 import { ChoiceGroup, FitBadge } from './ui';
 
 type Update = (p: Partial<Prefs>) => void;
-
-function km(a: { lat: number; lon: number }, b: { lat: number; lon: number }) {
-  const R = 6371;
-  const dLat = ((b.lat - a.lat) * Math.PI) / 180;
-  const dLon = ((b.lon - a.lon) * Math.PI) / 180;
-  const x = Math.sin(dLat / 2) ** 2 + Math.cos((a.lat * Math.PI) / 180) * Math.cos((b.lat * Math.PI) / 180) * Math.sin(dLon / 2) ** 2;
-  return Math.round(2 * R * Math.asin(Math.sqrt(x)));
-}
 
 /** The best few plants for the chosen place, using the same fit scoring as Discover. */
 function LocationPicks({ prefs, linkPlants }: { prefs: Prefs; linkPlants: boolean }) {
@@ -80,270 +72,200 @@ function LocationPicks({ prefs, linkPlants }: { prefs: Prefs; linkPlants: boolea
 
 type Lookup = { status: 'idle' | 'searching' | 'done' | 'error'; results: PlaceResult[] };
 
-export function LocationSection({ prefs, update, linkPlants = false }: { prefs: Prefs; update: Update; linkPlants?: boolean }) {
+export function LocationSection({
+  prefs,
+  update,
+  linkPlants = false,
+  chosen = true,
+  onChosen,
+}: {
+  prefs: Prefs;
+  update: Update;
+  linkPlants?: boolean;
+  /** False until the user has picked a place (first-run setup). */
+  chosen?: boolean;
+  onChosen?: () => void;
+}) {
   const [query, setQuery] = useState('');
   const [lookup, setLookup] = useState<Lookup>({ status: 'idle', results: [] });
-  const [checking, setChecking] = useState<PlaceResult | null>(null);
-  const [checkError, setCheckError] = useState('');
+  const [checking, setChecking] = useState<number | null>(null);
+  const [message, setMessage] = useState('');
+  const [manual, setManual] = useState(false);
+  const [customClimate, setCustomClimate] = useState<ClimateId>(prefs.location.custom ? prefs.location.climate : 'temperate');
+  const [southern, setSouthern] = useState(false);
 
-  // Search any town as the user types (after a short pause).
-  useEffect(() => {
-    const text = query.trim();
-    if (text.length < 2) {
-      setLookup({ status: 'idle', results: [] });
-      return;
-    }
-    const ctrl = new AbortController();
-    const timer = window.setTimeout(() => {
-      setLookup((l) => ({ ...l, status: 'searching' }));
-      searchPlaces(text, ctrl.signal)
-        .then((results) => setLookup({ status: 'done', results }))
-        .catch((err: unknown) => {
-          if ((err as Error).name !== 'AbortError') setLookup({ status: 'error', results: [] });
-        });
-    }, 350);
-    return () => {
-      window.clearTimeout(timer);
-      ctrl.abort();
-    };
-  }, [query]);
+  const applyLocation = (location: LocationInfo) => {
+    update({ location });
+    onChosen?.();
+    setLookup({ status: 'idle', results: [] });
+    setQuery('');
+    requestAnimationFrame(() => document.querySelector('.location-current')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
 
   const choosePlace = async (place: PlaceResult) => {
-    setChecking(place);
-    setCheckError('');
+    setChecking(place.id);
+    setMessage('');
     try {
-      const location = await locationFromPlace(place);
-      update({ location });
-      setManual(false);
-      // Bring the chosen place and its plant picks into view.
-      requestAnimationFrame(() => document.querySelector('.location-current')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+      applyLocation(await locationFromPlace(place));
     } catch {
-      setCheckError(`Couldn’t load weather records for ${place.name}. Try again, or describe its weather with “My town isn’t listed”.`);
+      setMessage(`Couldn’t load weather records for ${place.name}. Try again, or describe the weather yourself below.`);
     } finally {
       setChecking(null);
     }
   };
-  const [manual, setManual] = useState<boolean>(!!prefs.location.custom);
-  const [customName, setCustomName] = useState(prefs.location.custom ? prefs.location.name : '');
-  const [customClimate, setCustomClimate] = useState<ClimateId>(prefs.location.custom ? prefs.location.climate : 'temperate');
-  const [southern, setSouthern] = useState(false);
-  const [geo, setGeo] = useState<{ status: 'idle' | 'asking' | 'found' | 'error'; message?: string; match?: LocationInfo; distance?: number }>({ status: 'idle' });
 
-  const q = query.trim().toLowerCase();
-  const matches = PRESET_LOCATIONS.filter((l) => !q || `${l.name} ${l.region}`.toLowerCase().includes(q));
-
-  const applyCustom = (name = customName, climate = customClimate, south = southern) => {
-    if (!name.trim()) return;
-    update({
-      location: {
-        id: `custom-${name.trim().toLowerCase().replace(/\W+/g, '-')}`,
-        name: name.trim(),
-        region: 'Your location',
-        climate,
-        seasons: hemisphereSeasons(climate, south && CLIMATES[climate].group === 'cool'),
-        custom: true,
-      },
-    });
+  const find = async (e: FormEvent) => {
+    e.preventDefault();
+    const text = query.trim();
+    if (text.length < 2) return;
+    setMessage('');
+    setLookup({ status: 'searching', results: [] });
+    try {
+      const results = await searchAddress(text);
+      setLookup({ status: 'done', results });
+      // One clear match: use it straight away.
+      if (results.length === 1) choosePlace(results[0]);
+    } catch {
+      setLookup({ status: 'error', results: [] });
+    }
   };
 
   const askDevice = () => {
     if (!('geolocation' in navigator)) {
-      setGeo({ status: 'error', message: 'Your browser can’t share a location. Please pick or type a place instead.' });
+      setMessage('This device can’t share a location. Please type it instead.');
       return;
     }
-    setGeo({ status: 'asking' });
+    setMessage('');
+    setChecking(-1);
     navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const match = nearestPreset(pos.coords.latitude, pos.coords.longitude);
-        const distance = km({ lat: pos.coords.latitude, lon: pos.coords.longitude }, { lat: match.lat!, lon: match.lon! });
-        setGeo({ status: 'found', match, distance });
+      async (pos) => {
+        const place = await reversePlace(pos.coords.latitude, pos.coords.longitude);
+        await choosePlace(place);
       },
-      () => setGeo({ status: 'error', message: 'No problem — location wasn’t shared. You can pick or type a place below.' }),
+      () => {
+        setChecking(null);
+        setMessage('No problem — location wasn’t shared. Type where you live instead.');
+      },
       { timeout: 10000 },
     );
   };
 
+  const applyCustom = (climate = customClimate, south = southern) => {
+    const name = query.trim() || (prefs.location.custom ? prefs.location.name : '');
+    if (!name) return;
+    applyLocation({
+      id: `custom-${name.toLowerCase().replace(/\W+/g, '-')}`,
+      name,
+      region: 'Weather described by you',
+      climate,
+      seasons: hemisphereSeasons(climate, south && CLIMATES[climate].group === 'cool'),
+      custom: true,
+    });
+  };
+
   return (
     <div className="pref-section">
-      <div className="location-current" aria-live="polite">
-        <Icon name="pin" />
-        <div>
-          <span className="eyebrow">Selected</span>
-          <strong>{prefs.location.name}</strong>
-          <span className="muted"> · {CLIMATES[prefs.location.climate].label}</span>
-          {prefs.location.climateNote && <span className="location-note">{prefs.location.climateNote}</span>}
-        </div>
-      </div>
-
-      <LocationPicks prefs={prefs} linkPlants={linkPlants} />
-
-      <div className="geo-box">
-        <button type="button" className="btn btn-secondary" onClick={askDevice} disabled={geo.status === 'asking'}>
-          <Icon name="locate" size={18} />
-          {geo.status === 'asking' ? 'Asking your browser…' : 'Use my device location'}
-        </button>
-        <p className="field-desc">Optional. Your browser will ask first, and the position stays on this device — it is only used to suggest the closest place below.</p>
-        {geo.status === 'found' && geo.match && (
-          <div className="geo-result">
-            <p>
-              The closest place in this prototype is <strong>{geo.match.name}</strong>
-              {geo.distance != null && <> (about {geo.distance.toLocaleString()} km away)</>}.
-              {geo.distance != null && geo.distance > 400 && ' That’s quite far — you may prefer to type your town below.'}
-            </p>
-            <button
-              type="button"
-              className="btn btn-primary btn-small"
-              onClick={() => {
-                update({ location: geo.match! });
-                setManual(false);
-                setGeo({ status: 'idle' });
-              }}
-            >
-              Use {geo.match.name}
-            </button>
-          </div>
-        )}
-        {geo.status === 'error' && <p className="field-desc">{geo.message}</p>}
-      </div>
-
-      <div className="field">
+      <form className="place-form" onSubmit={find} role="search">
         <label htmlFor="loc-search" className="field-legend">
-          Search any town or city
+          {chosen ? 'Change where your plants live' : 'Your city, area or address'}
         </label>
-        <div className="input-icon">
-          <Icon name="search" size={18} />
-          <input
-            id="loc-search"
-            type="text"
-            value={query}
-            placeholder="e.g. Pune, Nairobi, Seattle"
-            autoComplete="address-level2"
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className="loc-list" role="radiogroup" aria-label="Sample locations">
-        {matches.map((loc) => {
-          const on = !prefs.location.custom && prefs.location.id === loc.id;
-          return (
-            <button
-              type="button"
-              role="radio"
-              aria-checked={on}
-              key={loc.id}
-              className={`loc-option${on ? ' is-checked' : ''}`}
-              onClick={() => {
-                update({ location: loc });
-                setManual(false);
-              }}
-            >
-              <span>
-                <strong>{loc.name}</strong>
-                <span className="muted">{loc.region}</span>
-              </span>
-              <span className="loc-climate">{CLIMATES[loc.climate].label}</span>
-            </button>
-          );
-        })}
-      </div>
-
-      {q.length >= 2 && (
-        <div className="place-results" aria-live="polite">
-          <p className="eyebrow">Other places matching “{query.trim()}”</p>
-          {lookup.status === 'searching' && <p className="field-desc">Searching…</p>}
-          {lookup.status === 'error' && (
-            <p className="field-desc">
-              Couldn’t reach the place search (are you offline?). Pick a sample place, or use “My town isn’t listed” below.
-            </p>
-          )}
-          {lookup.status === 'done' && lookup.results.length === 0 && (
-            <p className="field-desc">No places found. Check the spelling, or use “My town isn’t listed” below.</p>
-          )}
-          {lookup.results.length > 0 && (
-            <div className="loc-list">
-              {lookup.results.map((place) => {
-                const on = prefs.location.id === `geo-${place.id}`;
-                const busy = checking?.id === place.id;
-                return (
-                  <button
-                    type="button"
-                    key={place.id}
-                    aria-pressed={on}
-                    className={`loc-option${on ? ' is-checked' : ''}`}
-                    disabled={!!checking}
-                    onClick={() => choosePlace(place)}
-                  >
-                    <span>
-                      <strong>{place.name}</strong>
-                      <span className="muted">{place.region}</span>
-                    </span>
-                    <span className="loc-climate">{busy ? 'Checking weather records…' : on ? 'Selected' : 'Use this place'}</span>
-                  </button>
-                );
-              })}
-            </div>
-          )}
-          {checkError && <p className="field-desc">{checkError}</p>}
-          <p className="field-desc">
-            Place search and weather records come from Open-Meteo, a free weather service. Only the name you type and the place you pick are sent.
-          </p>
-        </div>
-      )}
-
-      {!manual ? (
-        <button
-          type="button"
-          className="btn btn-ghost"
-          onClick={() => {
-            setManual(true);
-            if (q && !customName) setCustomName(query.trim());
-          }}
-        >
-          <Icon name="plus" size={18} /> My town isn’t listed
-        </button>
-      ) : (
-        <div className="manual-box">
-          <div className="field">
-            <label htmlFor="custom-name" className="field-legend">
-              Town or neighbourhood
-            </label>
+        <div className="place-row">
+          <div className="input-icon">
+            <Icon name="pin" size={18} />
             <input
-              id="custom-name"
+              id="loc-search"
               type="text"
-              value={customName}
-              placeholder="e.g. Pune, Leeds, Kraków"
-              onChange={(e) => setCustomName(e.target.value)}
-              onBlur={() => applyCustom()}
+              value={query}
+              placeholder="Town or address"
+              autoComplete="street-address"
+              enterKeyHint="search"
+              onChange={(e) => setQuery(e.target.value)}
             />
           </div>
+          <button type="submit" className="btn btn-dark" disabled={query.trim().length < 2 || lookup.status === 'searching'}>
+            {lookup.status === 'searching' ? 'Finding…' : 'Find'}
+          </button>
+        </div>
+        <p className="field-desc">A city is enough. Add your area or street if you like — it only helps find the right place.</p>
+      </form>
+
+      <div className="place-results" aria-live="polite">
+        {lookup.status === 'error' && <p className="field-desc">Couldn’t search right now (are you offline?). You can describe the weather yourself below.</p>}
+        {lookup.status === 'done' && lookup.results.length === 0 && (
+          <p className="field-desc">Nothing found for “{query.trim()}”. Try just the city name, or describe the weather yourself below.</p>
+        )}
+        {lookup.results.length > 1 && (
+          <>
+            <p className="eyebrow">Which one is it?</p>
+            <div className="loc-list">
+              {lookup.results.map((place) => (
+                <button type="button" key={place.id} className="loc-option" disabled={checking != null} onClick={() => choosePlace(place)}>
+                  <span>
+                    <strong>{place.name}</strong>
+                    <span className="muted">{place.region}</span>
+                  </span>
+                  <span className="loc-climate">{checking === place.id ? 'Checking the weather there…' : 'This one'}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {checking != null && lookup.results.length <= 1 && <p className="field-desc">Checking the weather there…</p>}
+        {message && <p className="field-desc">{message}</p>}
+      </div>
+
+      {chosen && (
+        <>
+          <div className="location-current">
+            <Icon name="pin" />
+            <div>
+              <span className="eyebrow">Your plants live in</span>
+              <strong>{prefs.location.name}</strong>
+              {prefs.location.region && <span className="muted"> · {prefs.location.region}</span>}
+              <span className="location-note">
+                {CLIMATES[prefs.location.climate].label}
+                {prefs.location.climateNote ? `. ${prefs.location.climateNote}` : ''}
+              </span>
+            </div>
+          </div>
+          <LocationPicks prefs={prefs} linkPlants={linkPlants} />
+        </>
+      )}
+
+      <div className="place-alt">
+        <button type="button" className="text-btn" onClick={askDevice} disabled={checking != null}>
+          <Icon name="locate" size={18} /> Use my current location instead
+        </button>
+        <button type="button" className="text-btn" onClick={() => setManual(!manual)} aria-expanded={manual}>
+          {manual ? 'Hide' : 'Can’t find it, or offline? Describe the weather'}
+        </button>
+      </div>
+
+      {manual && (
+        <div className="manual-box">
+          <p className="field-desc">Type the place name above first, then pick the weather that sounds closest.</p>
           <ChoiceGroup<ClimateId>
             legend="Which sounds most like the weather there?"
             options={(Object.keys(CLIMATES) as ClimateId[]).map((c) => ({ value: c, label: CLIMATES[c].label, hint: CLIMATES[c].examples }))}
             value={customClimate}
-            onChange={(v) => {
-              setCustomClimate(v as ClimateId);
-              applyCustom(customName, v as ClimateId);
-            }}
+            onChange={(v) => setCustomClimate(v as ClimateId)}
           />
           {CLIMATES[customClimate].group === 'cool' && (
             <label className="check-row">
-              <input
-                type="checkbox"
-                checked={southern}
-                onChange={(e) => {
-                  setSouthern(e.target.checked);
-                  applyCustom(customName, customClimate, e.target.checked);
-                }}
-              />
+              <input type="checkbox" checked={southern} onChange={(e) => setSouthern(e.target.checked)} />
               Southern hemisphere (summer is in December)
             </label>
           )}
-          <button type="button" className="btn btn-primary btn-small" disabled={!customName.trim()} onClick={() => applyCustom()}>
-            Use {customName.trim() || 'this place'}
+          <button type="button" className="btn btn-dark btn-small" disabled={!query.trim()} onClick={() => applyCustom()}>
+            Use {query.trim() || 'this place'}
           </button>
         </div>
       )}
+
+      <p className="field-desc privacy-note">
+        Places are found with OpenStreetMap and weather records come from Open-Meteo — both free, no account. Only what you type (or your
+        position, if you choose) is sent, and it’s saved only on this device.
+      </p>
     </div>
   );
 }
