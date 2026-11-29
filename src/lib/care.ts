@@ -101,8 +101,8 @@ function assessPlacement(plant: Plant, prefs: Prefs, placement: Space): Assessme
       minor++;
       cautions.push(
         group === 'cool'
-          ? `Outside in ${city} only in the warmer months — bring it indoors before frost`
-          : `May struggle outside in ${city}’s hottest or wettest weeks — move it to shade or indoors then`,
+          ? `Outside in ${city} only in the warmer months, so bring it indoors before frost`
+          : `May struggle outside in ${city}’s hottest or wettest weeks, so move it to shade or indoors then`,
       );
     } else {
       major++;
@@ -128,7 +128,7 @@ function assessPlacement(plant: Plant, prefs: Prefs, placement: Space): Assessme
     cautions.push(
       wantsMore
         ? 'Prefers more light than your spot gets'
-        : 'May scorch in strong sun — a sheer curtain or some shade helps',
+        : 'May scorch in strong sun, so a sheer curtain or some shade helps',
     );
   }
 
@@ -139,19 +139,19 @@ function assessPlacement(plant: Plant, prefs: Prefs, placement: Space): Assessme
     if (air === 'humid') reasons.push('Enjoys the humid air');
     else if (air === 'average') {
       minor++;
-      cautions.push('Likes more humidity than most homes have — grouping plants or a tray of wet pebbles helps');
+      cautions.push('Likes more humidity than most homes have. Grouping plants together, or a tray of wet pebbles, helps');
     } else {
       major++;
       cautions.push(
         placement === 'indoor' && loc.climate === 'cold-winter'
-          ? 'Needs humid air — heated winter rooms are usually too dry for it'
-          : `Needs humid air — ${where} ${placement === 'indoor' ? 'are' : 'is'} usually too dry for it`,
+          ? 'Needs humid air, and heated rooms in winter are usually too dry for it'
+          : `Needs humid air, and ${where} ${placement === 'indoor' ? 'are' : 'is'} usually too dry for it`,
       );
     }
   } else if (plant.humidity === 'moderate') {
     if (air === 'dry') {
       minor++;
-      cautions.push('Leaf tips may brown in dry air — keep it away from heaters and air-con vents');
+      cautions.push('Leaf tips may brown in dry air, so keep it away from heaters and air-con vents');
     }
   } else if (air === 'dry') {
     reasons.push(placement === 'indoor' ? 'Copes with dry, heated or air-conditioned rooms' : 'Copes with dry air');
@@ -163,7 +163,7 @@ function assessPlacement(plant: Plant, prefs: Prefs, placement: Space): Assessme
     reasons.push(`Comfortable with check-ins ${CHECK_LABEL[prefs.checkFrequency].toLowerCase()}`);
   } else if (gap <= plant.maxGapDays * 2) {
     minor++;
-    cautions.push('In its busiest season it may want water between your check-ins — a larger pot or saucer helps');
+    cautions.push('In its busiest season, it may want water between your check-ins. A larger pot or a saucer helps');
   } else {
     major++;
     cautions.push('Usually needs a closer eye than your check-in rhythm allows');

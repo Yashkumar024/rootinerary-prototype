@@ -145,7 +145,7 @@ export function LocationSection({
       },
       () => {
         setChecking(null);
-        setMessage('No problem — location wasn’t shared. Type where you live instead.');
+        setMessage('No problem, your location wasn’t shared. You can type where you live instead.');
       },
       { timeout: 10000 },
     );
@@ -187,7 +187,7 @@ export function LocationSection({
             {lookup.status === 'searching' ? 'Finding…' : 'Find'}
           </button>
         </div>
-        <p className="field-desc">A city is enough. Add your area or street if you like — it only helps find the right place.</p>
+        <p className="field-desc">A city is enough. If you like, add your area or street, which helps find the right place.</p>
       </form>
 
       <div className="place-results" aria-live="polite">
@@ -264,7 +264,7 @@ export function LocationSection({
       )}
 
       <p className="field-desc privacy-note">
-        Places are found with OpenStreetMap and weather records come from Open-Meteo — both free, no account. Only what you type (or your
+        Places are found with OpenStreetMap, and weather records come from Open-Meteo. Both are free, with no account needed. Only what you type (or your
         position, if you choose) is sent, and it’s saved only on this device.
       </p>
     </div>
@@ -278,7 +278,7 @@ export function SpacesSection({ prefs, update }: { prefs: Prefs; update: Update 
     <div className="pref-section">
       <ChoiceGroup<Space>
         legend="Where would you like plants?"
-        description="Choose as many as you like — picking more than one gives you a mix."
+        description="Choose as many as you like. If you pick more than one, you’ll get a mix."
         multiple
         columns={3}
         options={(['indoor', 'balcony', 'outdoor'] as Space[]).map((s) => ({
@@ -338,7 +338,7 @@ function IndoorAirChoice({ prefs, update }: { prefs: Prefs; update: Update }) {
       legend="How does the air feel indoors?"
       description="Heating and air-con dry the air, which ferns and other humidity-lovers dislike. Think of the driest time of year."
       options={[
-        { value: 'auto', label: 'Not sure — estimate it', hint: `Our guess for ${prefs.location.name}: ${AIR_LABEL[guess.level].toLowerCase()} (${guess.why})` },
+        { value: 'auto', label: 'Not sure, estimate it', hint: `Our guess for ${prefs.location.name}: ${AIR_LABEL[guess.level].toLowerCase()} (${guess.why})` },
         { value: 'dry', label: 'Dry', hint: 'Heating or air-con much of the year; static, dry skin' },
         { value: 'average', label: 'Average', hint: 'Neither noticeably dry nor damp' },
         { value: 'humid', label: 'Humid', hint: 'A bathroom or kitchen spot, or a humid climate without air-con' },
@@ -387,7 +387,7 @@ export function RhythmSection({ prefs, update, showTime = true }: { prefs: Prefs
     <div className="pref-section">
       <ChoiceGroup<CheckFrequency>
         legend="How often can you check on your plants?"
-        description="This is about when you’re around — not how often plants need you. Most plants are happy with far less."
+        description="This is about when you’re around, not how often plants need you. Most plants are happy with far less."
         options={(['12h', 'daily', 'few-weekly', 'weekends'] as CheckFrequency[]).map((c) => ({
           value: c,
           label: CHECK_LABEL[c],

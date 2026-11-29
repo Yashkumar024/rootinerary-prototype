@@ -67,7 +67,7 @@ export function Notebook() {
             )}
           </div>
           {starters.length > 0 && (
-            <p className="field-desc">Starter set: {starters.map(({ p }) => p.name).join(', ')} — chosen because they suit your setup well.</p>
+            <p className="field-desc">Starter set: {starters.map(({ p }) => p.name).join(', ')}. We picked these because they suit your setup.</p>
           )}
           <ul className="tips">
             <li>
@@ -92,7 +92,7 @@ export function Notebook() {
           </h1>
           <p className="lead">
             {readyToday === 0
-              ? 'Nothing needs doing today — enjoy them.'
+              ? 'Nothing needs doing today.'
               : `${readyToday} small ${readyToday === 1 ? 'task is' : 'tasks are'} ready whenever you are.`}
           </p>
         </div>
@@ -147,7 +147,7 @@ function NotebookCard({ entry, index, next }: { entry: NotebookEntry; index: num
               <strong>{TASK_LABEL[next.kind]}</strong> · {next.ready ? 'ready today' : relativeDay(next.day)}
             </p>
           ) : (
-            <p>Nothing scheduled — reminders are off.</p>
+            <p>Nothing scheduled, because reminders are off.</p>
           )}
         </div>
         {next?.ready && (
@@ -190,7 +190,7 @@ function NotebookCard({ entry, index, next }: { entry: NotebookEntry; index: num
         </div>
         {entry.health === 'needs-look' && (
           <p className="field-desc">
-            That happens to every plant. The <a href={`#/plant/${plant.id}`}>care guide</a> lists common signs — “{plant.care.watchFor}”
+            That happens to every plant. The <a href={`#/plant/${plant.id}`}>care guide</a> lists common signs: “{plant.care.watchFor}”
           </p>
         )}
       </fieldset>

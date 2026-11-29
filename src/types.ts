@@ -21,7 +21,7 @@ export type SeasonKey = 'hot' | 'monsoon' | 'cool' | 'spring' | 'summer' | 'autu
 export interface Season {
   key: SeasonKey;
   label: string;
-  /** Calendar months 1–12 */
+  /** Calendar months 1 to 12 */
   months: number[];
   summary: string;
   /** Multiplier on a plant's base watering interval */

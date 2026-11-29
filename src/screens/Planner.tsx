@@ -75,7 +75,7 @@ export function Planner() {
             The next two weeks
           </h1>
           <p className="lead">
-            You check in <strong>{rhythmText}</strong>, so care is gathered onto those days. Plants are flexible — a day early or late is fine.
+            You check in <strong>{rhythmText}</strong>, so care is grouped onto those days. If you water a day early or late, that's fine.
           </p>
         </div>
         <div className="head-actions">
@@ -143,13 +143,13 @@ export function Planner() {
                   <span className="muted">{longDate(d)}</span>
                 </h2>
                 {tasks.length === 0 ? (
-                  <p className="quiet">{checkDays.includes(d.getDay()) ? 'Nothing planned — a quick look is plenty.' : 'Not a check-in day. Nothing planned.'}</p>
+                  <p className="quiet">{checkDays.includes(d.getDay()) ? 'Nothing planned, so a quick look is plenty.' : 'Not a check-in day. Nothing planned.'}</p>
                 ) : isToday && prefs.checkFrequency === '12h' ? (
                   <>
                     <TaskSlot title={prefs.reminderTime === 'morning' ? 'Morning check-in' : 'Evening check-in'} tasks={tasks} />
                     <div className="task-slot">
                       <h3 className="slot-title">{prefs.reminderTime === 'morning' ? 'Evening check-in' : 'Morning check-in'}</h3>
-                      <p className="quiet">A quick look is enough — check that soil hasn’t dried out in the heat.</p>
+                      <p className="quiet">A quick look is enough. Just check the soil hasn’t dried out in the heat.</p>
                     </div>
                   </>
                 ) : (

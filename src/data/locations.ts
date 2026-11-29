@@ -213,5 +213,5 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 export function monthRange(months: number[]): string {
   if (months.length === 0) return '';
   if (months.length >= 12) return 'All year';
-  return `${MONTHS[months[0] - 1]}–${MONTHS[months[months.length - 1] - 1]}`;
+  return `${MONTHS[months[0] - 1]} to ${MONTHS[months[months.length - 1] - 1]}`;
 }

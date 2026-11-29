@@ -122,7 +122,7 @@ export function SaveButton({ plantId, name, variant = 'icon' }: { plantId: strin
       className={`save-icon${saved ? ' is-saved' : ''}`}
       aria-pressed={saved}
       aria-label={saved ? `Remove ${name} from notebook` : `Save ${name} to notebook`}
-      title={saved ? 'Saved — tap to remove' : 'Save to notebook'}
+      title={saved ? 'Saved, tap to remove' : 'Save to notebook'}
       onClick={(e) => {
         e.stopPropagation();
         toggleSave(plantId);

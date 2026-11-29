@@ -20,12 +20,12 @@ const SLIDES = [
   {
     plant: 'hibiscus',
     words: ['Save', 'Note', 'Notice'],
-    body: 'Keep a notebook of your plants — where each one lives and how it’s doing.',
+    body: 'Keep a notebook of your plants, where each one lives, and how it’s doing.',
   },
   {
     plant: 'snake-plant',
     words: ['Calm', 'Care', 'Routine'],
-    body: 'A gentle care plan that fits your check-ins, not the other way round.',
+    body: 'A care plan built around the days you’re actually home.',
   },
 ];
 
@@ -55,7 +55,7 @@ export function Onboarding() {
       <div className="welcome">
         <div className="welcome-panel">
           <div className="welcome-top">
-            <button type="button" className="brand brand-btn" aria-label="Rootinerary — back to the start" onClick={() => setSlide(0)}>
+            <button type="button" className="brand brand-btn" aria-label="Rootinerary, back to the start" onClick={() => setSlide(0)}>
               <Wordmark />
             </button>
             <button type="button" className="text-btn" onClick={() => setStep(0)}>
@@ -119,7 +119,7 @@ export function Onboarding() {
         <button
           type="button"
           className="brand brand-btn"
-          aria-label="Rootinerary — back to the start"
+          aria-label="Rootinerary, back to the start"
           onClick={() => {
             setSlide(0);
             setStep(-1);
@@ -150,7 +150,7 @@ export function Onboarding() {
         {
           [
             'Type your city, your area or your full address. We look up the weather there to suggest plants and plan their care through the seasons.',
-            'Indoors, a balcony, a garden — or a bit of each.',
+            'Indoors, on a balcony, in a garden, or a bit of each.',
             'Rough answers are fine. You can refine them any time.',
             'We’ll plan care around the times you’re actually free.',
           ][step]

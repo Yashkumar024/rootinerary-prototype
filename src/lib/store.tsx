@@ -116,7 +116,17 @@ function load(): AppState {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return initialState;
     const parsed = JSON.parse(raw) as AppState;
-    return { ...initialState, ...parsed, prefs: { ...DEFAULT_PREFS, ...parsed.prefs } };
+    const prefs = { ...DEFAULT_PREFS, ...parsed.prefs };
+    // Older saved climate notes used dashes for ranges ("2–20 °C"); reword them as "2 to 20 °C".
+    const note = prefs.location.climateNote;
+    if (note && /[–—]/.test(note)) {
+      const climateNote = note
+        .replace(/\((\d{4})–(\d{4}) records\)/, '(records from $1 to $2)')
+        .replace(/(-?\d+)–(-?\d+)/g, '$1 to $2')
+        .replace(/\s*[–—]\s*/g, ', ');
+      prefs.location = { ...prefs.location, climateNote };
+    }
+    return { ...initialState, ...parsed, prefs };
   } catch {
     return initialState;
   }
@@ -194,7 +204,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     (entryId: string, kind: TaskKind, label: string) => {
       const before = stateRef.current;
       dispatch({ type: 'complete', entryId, kind });
-      showToast({ message: `${label} — marked as done`, actionLabel: 'Undo', onAction: () => dispatch({ type: 'restore', state: before }) });
+      showToast({ message: `${label}, marked as done`, actionLabel: 'Undo', onAction: () => dispatch({ type: 'restore', state: before }) });
     },
     [showToast],
   );

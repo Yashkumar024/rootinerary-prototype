@@ -202,7 +202,7 @@ export function PlantDetail({ id }: { id: string }) {
               </dt>
               <dd>
                 {plant.care.feeding}
-                {plant.feedEveryDays && !feeding && <span className="dd-sub">Paused for now — it’s resting during {current.label.toLowerCase()}.</span>}
+                {plant.feedEveryDays && !feeding && <span className="dd-sub">Paused for now, since it rests during {current.label.toLowerCase()}.</span>}
               </dd>
             </div>
             <div>

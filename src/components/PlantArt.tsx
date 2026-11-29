@@ -1,7 +1,7 @@
 import { memo, useId, type ReactElement } from 'react';
 import type { PlantArt as Art } from '../types';
 
-/** Hand-built SVG plant portraits — one friendly illustration style for every plant. */
+/** Hand-built SVG plant portraits, one friendly illustration style for every plant. */
 
 const POTS: Record<Art['pot'], { body: string; rim: string; shade: string }> = {
   terracotta: { body: '#BC8763', rim: '#A9734F', shade: '#9E6A48' },

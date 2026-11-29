@@ -35,7 +35,7 @@ export const PLANTS: Plant[] = [
     },
     seasons: {
       hot: 'Handles the heat well. On a sunny balcony, check the soil about once a week.',
-      monsoon: 'Keep it out of direct rain — soggy soil can rot the roots.',
+      monsoon: 'Keep it out of direct rain, because soggy soil can rot the roots.',
       cool: 'Growth slows down. Water sparingly, roughly every two to three weeks.',
       spring: 'New shoots appear. Start light feeding again.',
       summer: 'Its most active time. Water only when the soil is fully dry.',
@@ -65,7 +65,7 @@ export const PLANTS: Plant[] = [
     feedPausedIn: ['winter', 'cool'],
     petNote: 'Toxic to cats and dogs if eaten.',
     care: {
-      water: 'Water when the top 2–3 cm of soil feels dry. Slightly drooping leaves are a gentle sign it is ready.',
+      water: 'Water when the top 2 to 3 cm of soil feels dry. If the leaves droop a little, it’s ready for water.',
       light: 'Happy in medium, indirect light. Variegation fades in very low light; harsh afternoon sun can scorch it.',
       soil: 'General houseplant compost with a handful of bark or perlite.',
       feeding: 'Monthly with diluted houseplant feed while it is growing.',
@@ -75,10 +75,10 @@ export const PLANTS: Plant[] = [
       hot: 'Keep out of afternoon sun. On a balcony it may want water twice a week.',
       monsoon: 'Enjoys the humidity. Let rainwater drain away freely.',
       cool: 'Water a little less often as growth slows.',
-      spring: 'Trim long vines to keep it bushy — cuttings root easily in a glass of water.',
+      spring: 'Trim long vines to keep it bushy. The cuttings root easily in a glass of water.',
       summer: 'Grows quickly. Water whenever the top of the soil is dry.',
       autumn: 'Move it a little closer to the window as the light drops.',
-      winter: 'Water roughly every 10–14 days and keep it away from radiators.',
+      winter: 'Water roughly every 10 to 14 days and keep it away from radiators.',
     },
   },
   {
@@ -110,7 +110,7 @@ export const PLANTS: Plant[] = [
     },
     seasons: {
       hot: 'Keep it indoors out of direct sun. Check the soil every week or so.',
-      monsoon: 'Humid air means it dries out slowly — water less.',
+      monsoon: 'Humid air means it dries out slowly, so water less.',
       cool: 'Water about every three weeks.',
       spring: 'New stems unfurl from the soil. A good time to repot if it is crowded.',
       summer: 'Water when the soil is dry right through, usually every two weeks.',
@@ -125,7 +125,7 @@ export const PLANTS: Plant[] = [
     otherNames: 'Swiss cheese plant',
     blurb: 'Big, split leaves for a bright corner with room to grow.',
     description:
-      'Large, glossy leaves that develop splits and holes as the plant matures. It grows tall and wide, so it suits a bright room with space — and a moss pole to climb.',
+      'Large, glossy leaves that develop splits and holes as the plant matures. It grows tall and wide, so it suits a bright room with space, and a moss pole to climb.',
     art: { form: 'split', leaf: '#2E6B45', leafDark: '#1C4A2E', pot: 'cream', tint: '#E3ECE3' },
     spaces: ['indoor', 'balcony'],
     light: ['medium', 'bright'],
@@ -151,7 +151,7 @@ export const PLANTS: Plant[] = [
       monsoon: 'Fast growth. Make sure the pot drains well after rain.',
       cool: 'Growth slows; water a little less often.',
       spring: 'Add a moss pole or stake before new growth gets heavy.',
-      summer: 'Its main growing season — water and feed regularly.',
+      summer: 'This is its main growing season, so water and feed regularly.',
       autumn: 'Move it nearer the window as the days shorten.',
       winter: 'Keep above 15 °C and away from cold drafts. Water about every 10 days.',
     },
@@ -163,7 +163,7 @@ export const PLANTS: Plant[] = [
     otherNames: 'Tulsi',
     blurb: 'A fragrant, sun-loving herb for a warm balcony or courtyard.',
     description:
-      'A bushy, aromatic herb with soft leaves and purple flower spikes. It loves warmth and sun and grows quickly in hot climates — in cooler places it does best on a sunny windowsill.',
+      'A bushy, aromatic herb with soft leaves and purple flower spikes. It loves warmth and sun and grows quickly in hot climates. In cooler places, it does best on a sunny windowsill.',
     art: { form: 'herb', leaf: '#4D7F3E', leafDark: '#2F5826', accent: '#8C6BA8', pot: 'terracotta', tint: '#EDEFE0' },
     spaces: ['outdoor', 'balcony', 'indoor'],
     light: ['sun'],
@@ -178,10 +178,10 @@ export const PLANTS: Plant[] = [
     petNote: 'Generally considered safe around pets.',
     care: {
       water: 'Keep the soil lightly moist. Water in the morning or evening, not in the midday heat.',
-      light: 'At least 4–6 hours of direct sun a day.',
+      light: 'At least 4 to 6 hours of direct sun a day.',
       soil: 'Loose, well-draining potting soil with some compost.',
       feeding: 'A little compost or liquid organic feed once a month.',
-      watchFor: 'Pinch off flower spikes to keep leaves coming. Wilting at midday can be normal in heat — check again in the evening.',
+      watchFor: 'Pinch off flower spikes to keep leaves coming. Wilting at midday can be normal in heat, so check again in the evening.',
     },
     seasons: {
       hot: 'Needs water most days in a pot. Give light afternoon shade in May.',
@@ -251,7 +251,7 @@ export const PLANTS: Plant[] = [
     petNote: 'Sharp thorns; sap can irritate skin.',
     care: {
       water: 'Water deeply, then let the top half of the soil dry out. Slight dryness encourages flowers.',
-      light: 'Full sun — at least six hours a day.',
+      light: 'Full sun, at least six hours a day.',
       soil: 'Well-draining soil; it dislikes heavy, wet ground.',
       feeding: 'A low-nitrogen, flowering feed once a month.',
       watchFor: 'Lots of leaves but few flowers usually means too much water or feed.',
@@ -309,7 +309,7 @@ export const PLANTS: Plant[] = [
     botanical: 'Aloe barbadensis miller',
     blurb: 'A sculptural succulent for sunny sills and dry balconies.',
     description:
-      'Thick, fleshy leaves arranged in a rosette. It stores water, so it needs little attention — just bright light and soil that dries out between waterings.',
+      'Thick, fleshy leaves arranged in a rosette. It stores water, so it needs little attention, just bright light and soil that dries out between waterings.',
     art: { form: 'rosette', leaf: '#7C9C6A', leafDark: '#557446', accent: '#E3E8C9', pot: 'terracotta', tint: '#ECEEE3' },
     spaces: ['indoor', 'balcony', 'outdoor'],
     light: ['bright', 'sun'],
@@ -437,7 +437,7 @@ export const PLANTS: Plant[] = [
       light: 'Low to medium indirect light. Direct sun bleaches the leaves.',
       soil: 'Moisture-holding houseplant compost.',
       feeding: 'Every six weeks with diluted feed in the growing season.',
-      watchFor: 'Brown leaf tips can come from tap-water salts — rainwater or filtered water helps.',
+      watchFor: 'Brown leaf tips can come from salts in tap water, so rainwater or filtered water helps.',
     },
     seasons: {
       hot: 'Keep well away from hot windows. Check the soil twice a week.',
@@ -455,7 +455,7 @@ export const PLANTS: Plant[] = [
     botanical: 'Nephrolepis exaltata',
     blurb: 'Lush, arching fronds for someone who enjoys frequent check-ins.',
     description:
-      'A full, feathery fern that loves humidity and evenly moist soil. It rewards regular attention — a good choice if you are around most days.',
+      'A full, feathery fern that loves humidity and evenly moist soil. It does best with regular attention, so it’s a good choice if you’re around most days.',
     art: { form: 'fern', leaf: '#5C8E46', leafDark: '#3A672C', pot: 'sage', tint: '#E8EEE2' },
     spaces: ['indoor', 'balcony'],
     light: ['medium', 'bright'],
@@ -477,7 +477,7 @@ export const PLANTS: Plant[] = [
       watchFor: 'Crispy, shedding fronds mean the air or soil is too dry. A tray of wet pebbles helps.',
     },
     seasons: {
-      hot: 'Needs shade and regular water — check every day or two.',
+      hot: 'Needs shade and regular water, so check it every day or two.',
       monsoon: 'Loves the humidity. A sheltered balcony is ideal.',
       cool: 'Dry air can brown fronds; group it with other plants.',
       spring: 'Trim old fronds to make room for new growth.',
@@ -519,7 +519,7 @@ export const PLANTS: Plant[] = [
       spring: 'Pot up the babies that appear around the base.',
       summer: 'Water roughly weekly; turn it every time you water.',
       autumn: 'Move closer to the light as days shorten.',
-      winter: 'Water every 10–14 days. Keep above 10 °C.',
+      winter: 'Water every 10 to 14 days. Keep above 10 °C.',
     },
   },
   {
@@ -543,14 +543,14 @@ export const PLANTS: Plant[] = [
     petNote: 'Mildly toxic to cats and dogs if eaten in quantity.',
     care: {
       water: 'Water when the soil is dry a few centimetres down. Established plants need little water.',
-      light: 'Full sun — six hours or more.',
+      light: 'Full sun, six hours or more.',
       soil: 'Gritty, free-draining soil. Add sand or grit to potting mix.',
       feeding: 'No feeding needed; rich soil makes it floppy.',
       watchFor: 'Woody, bare stems: trim lightly every year after flowering, but not into old wood.',
     },
     seasons: {
       hot: 'Struggles in intense humid heat; give afternoon shade and sharp drainage.',
-      monsoon: 'Wet roots are its main enemy — shelter it from heavy rain.',
+      monsoon: 'Wet roots are its main problem, so shelter it from heavy rain.',
       cool: 'Its best season in warm climates. Water lightly.',
       spring: 'Trim lightly to shape as new growth appears.',
       summer: 'Flowers now. Water once or twice a week in pots.',
@@ -599,7 +599,7 @@ export const PLANTS: Plant[] = [
     id: 'spider-plant',
     name: 'Spider plant',
     botanical: 'Chlorophytum comosum',
-    blurb: 'Striped arching leaves and dangling babies — very forgiving.',
+    blurb: 'Striped, arching leaves and dangling babies. Very forgiving.',
     description:
       'A fountain of striped leaves that sends out little plantlets on long stems. It adapts to most homes and is one of the few popular houseplants that is safe around pets.',
     art: { form: 'grass', leaf: '#6E9A55', leafDark: '#47703A', accent: '#F1F0DA', pot: 'terracotta', tint: '#EDF0E3' },
@@ -637,7 +637,7 @@ export const PLANTS: Plant[] = [
     botanical: 'Salvia rosmarinus',
     blurb: 'A hardy, aromatic herb that prefers to be left a bit dry.',
     description:
-      'Woody stems of needle-like, aromatic leaves with small blue flowers. It is tough and drought-tolerant once settled — ideal for a sunny balcony and a relaxed routine.',
+      'Woody stems of needle-like, aromatic leaves with small blue flowers. It is tough and drought-tolerant once settled, which makes it ideal for a sunny balcony and a relaxed routine.',
     art: { form: 'needles', leaf: '#56785A', leafDark: '#3A5640', accent: '#8AA3D6', pot: 'terracotta', tint: '#E9ECE6' },
     spaces: ['outdoor', 'balcony'],
     light: ['sun'],
@@ -654,7 +654,7 @@ export const PLANTS: Plant[] = [
       water: 'Let the soil dry out between waterings. Overwatering is a bigger risk than drought.',
       light: 'Full sun.',
       soil: 'Gritty, free-draining mix; terracotta pots help.',
-      feeding: 'Rarely needed — a little compost in spring.',
+      feeding: 'Rarely needed. A little compost in spring is enough.',
       watchFor: 'Powdery white leaves mean poor airflow; give it space.',
     },
     seasons: {
@@ -687,7 +687,7 @@ export const PLANTS: Plant[] = [
     feedPausedIn: ['winter', 'cool'],
     petNote: 'Non-toxic to cats and dogs.',
     care: {
-      water: 'Water when the top 2–3 cm of soil is dry. Keep it from sitting in water.',
+      water: 'Water when the top 2 to 3 cm of soil is dry. Keep it from sitting in water.',
       light: 'Low to medium indirect light. Direct sun yellows the fronds.',
       soil: 'General houseplant compost with some perlite.',
       feeding: 'Monthly, half-strength feed while it is growing.',
@@ -700,7 +700,7 @@ export const PLANTS: Plant[] = [
       spring: 'A good time to repot if roots fill the pot.',
       summer: 'Water about weekly.',
       autumn: 'Ease back on watering.',
-      winter: 'Keep away from radiators; water every 10–14 days.',
+      winter: 'Keep away from radiators; water every 10 to 14 days.',
     },
   },
 ];

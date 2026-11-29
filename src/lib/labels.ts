@@ -47,7 +47,7 @@ export const SIZE_HINT: Record<SizeOption, string> = {
 
 export const PLANT_SIZE_HINT: Record<SizeOption, string> = {
   small: 'Stays under about 40 cm',
-  medium: 'Around 40–100 cm',
+  medium: 'Around 40 to 100 cm',
   large: 'Can grow over 1 m',
 };
 
@@ -111,7 +111,7 @@ export const TASK_LABEL: Record<TaskKind, string> = {
 };
 
 export const TASK_HINT: Record<TaskKind, string> = {
-  water: 'Check the soil first — water only if it feels dry as described.',
+  water: 'Check the soil first, and water only if it feels dry as described.',
   feed: 'Use diluted feed on moist soil.',
   check: 'Look under leaves, turn the pot, remove any dead leaves.',
 };

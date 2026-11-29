@@ -48,7 +48,7 @@ export function Shops({ plantParam }: { plantParam: string | null }) {
       </header>
 
       <SampleNote>
-        Sample data: these shops, addresses and hours are illustrative and not live listings. Stock changes often — call ahead before you go.
+        Sample data: these shops, addresses and hours are illustrative and not live listings. Stock changes often, so call ahead before you go.
       </SampleNote>
 
       <div className="shop-controls">
@@ -98,7 +98,7 @@ export function Shops({ plantParam }: { plantParam: string | null }) {
               <h2 className="h3">No sample shops match right now</h2>
               <p>
                 {openOnly ? 'Try turning off “Open now”. ' : ''}
-                {plant ? `Garden centres can often order ${plant.name.toLowerCase()} in — it’s worth asking.` : ''}
+                {plant ? `Garden centres can often order ${plant.name.toLowerCase()} in, so it’s worth asking.` : ''}
               </p>
               {plant && (
                 <a className="btn btn-secondary" href="#/shops">

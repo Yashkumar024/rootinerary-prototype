@@ -125,7 +125,7 @@ function warmestMonths(temp: number[], count: number): number[] {
 
 const next = (m: number) => (m + 1) % 12;
 const prev = (m: number) => (m + 11) % 12;
-/** Month indexes 0–11 → calendar months 1–12 */
+/** Month indexes 0 to 11, converted to calendar months 1 to 12 */
 const cal = (ms: number[]) => ms.map((m) => m + 1);
 
 /** Grow a run of months outwards from `start` while `test` holds. */
@@ -149,7 +149,7 @@ function runAround(start: number, test: (m: number) => boolean): number[] {
 
 /**
  * Seasons for warm climates come from the place's own records, so the rainy
- * season lands in the right months (e.g. October–December in Chennai).
+ * season lands in the right months (e.g. October to December in Chennai).
  * Cool climates use the four-season template, flipped for the southern hemisphere.
  */
 export function seasonsFromNormals(climate: ClimateId, n: ClimateNormals, lat: number): Season[] {
@@ -207,8 +207,8 @@ export function describeNormals(n: ClimateNormals): string {
   const hi = Math.round(Math.max(...n.temp));
   const rain = Math.round(n.rain.reduce((a, b) => a + b, 0) / 10) * 10;
   const hum = humidityRange(n);
-  const humText = hum ? `, humidity ${hum.driest}–${hum.wettest}%` : '';
-  return `Monthly averages ${lo}–${hi} °C, about ${rain.toLocaleString()} mm of rain a year${humText} (${n.years[0]}–${n.years[1]} records)`;
+  const humText = hum ? `, humidity ${hum.driest} to ${hum.wettest}%` : '';
+  return `Monthly averages ${lo} to ${hi} °C, about ${rain.toLocaleString()} mm of rain a year${humText} (records from ${n.years[0]} to ${n.years[1]})`;
 }
 
 export function humidityRange(n: ClimateNormals): { driest: number; wettest: number } | undefined {

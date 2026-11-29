@@ -1,7 +1,7 @@
 import type { LocationInfo, Shop } from '../types';
 
 /**
- * SAMPLE DATA — fictional shops for prototype purposes only.
+ * SAMPLE DATA: fictional shops for prototype purposes only.
  * Names, addresses and opening hours are illustrative, not live listings.
  */
 const h = (open: string, close: string): [string, string] => [open, close];
@@ -150,7 +150,7 @@ export function shopsFor(location: LocationInfo): Shop[] {
       distanceKm: 1.4,
       hours: week(h('09:00', '13:00'), h('08:30', '18:30'), h('08:30', '18:00')),
       carries: [...outdoor, 'aloe', 'snake-plant', 'spider-plant'],
-      note: 'Placeholder shop — replace with a real local listing.',
+      note: 'Placeholder shop. Replace with a real local listing.',
       map: { x: 56, y: 38 },
     },
     {
@@ -161,7 +161,7 @@ export function shopsFor(location: LocationInfo): Shop[] {
       distanceKm: 2.7,
       hours: week(null, h('10:00', '19:00'), h('10:00', '18:00')),
       carries: GENERIC_ALL.concat(['monstera', 'boston-fern']),
-      note: 'Placeholder shop — replace with a real local listing.',
+      note: 'Placeholder shop. Replace with a real local listing.',
       map: { x: 28, y: 64 },
     },
     {
@@ -172,7 +172,7 @@ export function shopsFor(location: LocationInfo): Shop[] {
       distanceKm: 3.8,
       hours: [h('08:00', '13:00'), null, null, null, null, null, h('08:00', '14:00')],
       carries: [...outdoor, 'pothos', 'pilea'],
-      note: 'Placeholder market — replace with a real local listing.',
+      note: 'Placeholder market. Replace with a real local listing.',
       map: { x: 78, y: 70 },
     },
   ];
@@ -206,8 +206,8 @@ export function hoursSummary(shop: Shop): string[] {
     const cur = shop.hours[order[i]];
     let j = i;
     while (j + 1 < order.length && JSON.stringify(shop.hours[order[j + 1]]) === JSON.stringify(cur)) j++;
-    const days = i === j ? DAY_SHORT[order[i]] : `${DAY_SHORT[order[i]]}–${DAY_SHORT[order[j]]}`;
-    lines.push(`${days}: ${cur ? `${cur[0]}–${cur[1]}` : 'closed'}`);
+    const days = i === j ? DAY_SHORT[order[i]] : `${DAY_SHORT[order[i]]} to ${DAY_SHORT[order[j]]}`;
+    lines.push(`${days}: ${cur ? `${cur[0]} to ${cur[1]}` : 'closed'}`);
     i = j + 1;
   }
   return lines;
