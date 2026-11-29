@@ -37,6 +37,8 @@ export interface LocationInfo {
   lon?: number;
   seasons: Season[];
   custom?: boolean;
+  /** Set when the climate was worked out from weather records for a looked-up place */
+  climateNote?: string;
 }
 
 export type ArtForm =

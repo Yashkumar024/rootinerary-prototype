@@ -28,7 +28,7 @@ export function Setup() {
           <h2 id="s-loc" className="h3">
             Location
           </h2>
-          <LocationSection prefs={state.prefs} update={update} />
+          <LocationSection prefs={state.prefs} update={update} linkPlants />
         </section>
         <div className="setup-col">
           <section className="panel" aria-labelledby="s-space">

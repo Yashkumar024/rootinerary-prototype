@@ -1,0 +1,212 @@
+/**
+ * Look up any town by name and work out its climate from real weather records.
+ *
+ * Uses Open-Meteo (free, no account or API key):
+ *  - geocoding-api.open-meteo.com turns the typed name into coordinates
+ *  - archive-api.open-meteo.com gives daily temperature and rain for the last five full years
+ * Only the typed place name and the chosen coordinates are sent. Nothing else leaves the device.
+ */
+import { CLIMATE_SEASONS, climateGroup, hemisphereSeasons } from '../data/locations';
+import type { ClimateId, LocationInfo, Season } from '../types';
+
+export interface PlaceResult {
+  id: number;
+  name: string;
+  region: string;
+  lat: number;
+  lon: number;
+}
+
+export interface ClimateNormals {
+  /** Mean temperature for each month, °C (index 0 = January) */
+  temp: number[];
+  /** Average rain for each month, mm */
+  rain: number[];
+  years: [number, number];
+}
+
+export async function searchPlaces(query: string, signal?: AbortSignal): Promise<PlaceResult[]> {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(query)}&count=8&language=en&format=json`;
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`Search failed (${res.status})`);
+  const data = (await res.json()) as {
+    results?: {
+      id: number;
+      name: string;
+      feature_code?: string;
+      admin1?: string;
+      admin2?: string;
+      country?: string;
+      latitude: number;
+      longitude: number;
+    }[];
+  };
+  const all = data.results ?? [];
+  // Prefer towns and cities (populated places) over dams, hills, rivers and so on.
+  const towns = all.filter((r) => r.feature_code?.startsWith('PPL'));
+  return (towns.length ? towns : all).slice(0, 6).map((r) => ({
+    id: r.id,
+    name: r.name,
+    region: [r.admin2 && r.admin2 !== r.name ? r.admin2 : null, r.admin1, r.country].filter(Boolean).join(', '),
+    lat: r.latitude,
+    lon: r.longitude,
+  }));
+}
+
+export async function fetchNormals(lat: number, lon: number, signal?: AbortSignal): Promise<ClimateNormals> {
+  const last = new Date().getFullYear() - 1;
+  const first = last - 4;
+  const url =
+    `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}` +
+    `&start_date=${first}-01-01&end_date=${last}-12-31&daily=temperature_2m_mean,precipitation_sum&timezone=GMT`;
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`Weather records failed (${res.status})`);
+  const { daily } = (await res.json()) as {
+    daily: { time: string[]; temperature_2m_mean: (number | null)[]; precipitation_sum: (number | null)[] };
+  };
+  const sums = Array.from({ length: 12 }, () => ({ t: 0, n: 0, p: 0 }));
+  daily.time.forEach((day, i) => {
+    const m = Number(day.slice(5, 7)) - 1;
+    const t = daily.temperature_2m_mean[i];
+    const p = daily.precipitation_sum[i];
+    if (t != null) {
+      sums[m].t += t;
+      sums[m].n += 1;
+    }
+    if (p != null) sums[m].p += p;
+  });
+  const years = last - first + 1;
+  return {
+    temp: sums.map((s) => (s.n ? s.t / s.n : NaN)),
+    rain: sums.map((s) => s.p / years),
+    years: [first, last],
+  };
+}
+
+/** Match monthly records to one of the app's six climates. */
+export function classifyClimate(n: ClimateNormals): ClimateId {
+  const coldest = Math.min(...n.temp);
+  const warmest = Math.max(...n.temp);
+  const annual = n.rain.reduce((a, b) => a + b, 0);
+  const summerMonths = warmestMonths(n.temp, 3);
+  const summerRain = summerMonths.reduce((a, m) => a + n.rain[m], 0);
+
+  if (coldest <= 3.5) return 'cold-winter';
+  if (annual < 400 && warmest >= 24) return 'hot-dry';
+  if (coldest >= 18) {
+    if (annual < 600) return 'hot-dry';
+    return annual >= 1400 ? 'tropical-wet' : 'hot-monsoon';
+  }
+  if (warmest >= 28 && coldest >= 10) return annual < 900 ? 'hot-dry' : 'hot-monsoon';
+  if (warmest >= 18 && summerRain < annual * 0.15) return 'mediterranean';
+  return 'temperate';
+}
+
+function warmestMonths(temp: number[], count: number): number[] {
+  return temp
+    .map((t, m) => ({ t, m }))
+    .sort((a, b) => b.t - a.t)
+    .slice(0, count)
+    .map((x) => x.m);
+}
+
+const next = (m: number) => (m + 1) % 12;
+const prev = (m: number) => (m + 11) % 12;
+/** Month indexes 0–11 → calendar months 1–12 */
+const cal = (ms: number[]) => ms.map((m) => m + 1);
+
+/** Grow a run of months outwards from `start` while `test` holds. */
+function runAround(start: number, test: (m: number) => boolean): number[] {
+  if (!test(start)) return [];
+  let a = start;
+  let b = start;
+  let len = 1;
+  while (len < 12 && test(prev(a))) {
+    a = prev(a);
+    len++;
+  }
+  while (len < 12 && test(next(b))) {
+    b = next(b);
+    len++;
+  }
+  const out = [a];
+  while (out.length < len) out.push(next(out[out.length - 1]));
+  return out;
+}
+
+/**
+ * Seasons for warm climates come from the place's own records, so the rainy
+ * season lands in the right months (e.g. October–December in Chennai).
+ * Cool climates use the four-season template, flipped for the southern hemisphere.
+ */
+export function seasonsFromNormals(climate: ClimateId, n: ClimateNormals, lat: number): Season[] {
+  if (climateGroup(climate) === 'cool') return hemisphereSeasons(climate, lat < 0);
+
+  const template = CLIMATE_SEASONS[climate];
+  const tpl = (key: Season['key']) => template.find((s) => s.key === key)!;
+  const annual = n.rain.reduce((a, b) => a + b, 0);
+  const coldest = Math.min(...n.temp);
+  const warmest = Math.max(...n.temp);
+  const hotCut = coldest + 0.55 * (warmest - coldest);
+
+  const wettest = n.rain.indexOf(Math.max(...n.rain));
+  const wetLimit = Math.max(climate === 'hot-dry' ? 60 : 100, annual / 12);
+  let wet = runAround(wettest, (m) => n.rain[m] >= wetLimit);
+  if (wet.length >= 11) wet = [];
+
+  let hot: number[];
+  if (wet.length) {
+    hot = [];
+    let m = prev(wet[0]);
+    while (hot.length < 4 && !wet.includes(m) && n.temp[m] >= hotCut) {
+      hot.unshift(m);
+      m = prev(m);
+    }
+    // Some places (e.g. Rio) peak in heat at the end of the rains instead.
+    if (!hot.length) {
+      m = next(wet[wet.length - 1]);
+      while (hot.length < 4 && !wet.includes(m) && n.temp[m] >= hotCut) {
+        hot.push(m);
+        m = next(m);
+      }
+    }
+  } else {
+    const hottest = n.temp.indexOf(warmest);
+    hot = runAround(hottest, (m) => n.temp[m] >= hotCut);
+  }
+
+  const used = new Set([...wet, ...hot]);
+  const startRest = wet.length ? next(wet[wet.length - 1]) : hot.length ? next(hot[hot.length - 1]) : 0;
+  const rest: number[] = [];
+  for (let i = 0, m = startRest; i < 12; i++, m = next(m)) if (!used.has(m)) rest.push(m);
+
+  const seasons: Season[] = [];
+  const hotAfterWet = wet.length > 0 && hot.length > 0 && hot[0] === next(wet[wet.length - 1]);
+  if (hot.length && !hotAfterWet) seasons.push({ ...tpl('hot'), months: cal(hot) });
+  if (wet.length) seasons.push({ ...tpl('monsoon'), months: cal(wet) });
+  if (hotAfterWet) seasons.push({ ...tpl('hot'), months: cal(hot) });
+  if (rest.length) seasons.push({ ...tpl('cool'), months: cal(rest) });
+  return seasons.length ? seasons : template;
+}
+
+export function describeNormals(n: ClimateNormals): string {
+  const lo = Math.round(Math.min(...n.temp));
+  const hi = Math.round(Math.max(...n.temp));
+  const rain = Math.round(n.rain.reduce((a, b) => a + b, 0) / 10) * 10;
+  return `Monthly averages ${lo}–${hi} °C, about ${rain.toLocaleString()} mm of rain a year (${n.years[0]}–${n.years[1]} records)`;
+}
+
+export async function locationFromPlace(place: PlaceResult, signal?: AbortSignal): Promise<LocationInfo> {
+  const normals = await fetchNormals(place.lat, place.lon, signal);
+  const climate = classifyClimate(normals);
+  return {
+    id: `geo-${place.id}`,
+    name: place.name,
+    region: place.region,
+    climate,
+    lat: place.lat,
+    lon: place.lon,
+    seasons: seasonsFromNormals(climate, normals, place.lat),
+    climateNote: describeNormals(normals),
+  };
+}
