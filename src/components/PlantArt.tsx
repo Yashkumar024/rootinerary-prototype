@@ -1,5 +1,6 @@
 import { memo, useId, type ReactElement } from 'react';
 import type { PlantArt as Art } from '../types';
+import { PHOTOS, photoSrc } from '../data/photos';
 
 /** Hand-built SVG plant portraits, one friendly illustration style for every plant. */
 
@@ -381,8 +382,21 @@ function drawPlant(art: Art, seed: string, uid: string): { back: ReactElement[];
 }
 
 export const PlantArt = memo(function PlantArt({ art, seed, label, className }: { art: Art; seed: string; label?: string; className?: string }) {
-  const pot = POTS[art.pot];
   const uid = useId().replace(/:/g, '');
+  // A real photo when we have one for this plant; the illustration otherwise.
+  if (PHOTOS[seed]) {
+    return (
+      <img
+        src={photoSrc(seed)}
+        className={`plant-photo${className ? ` ${className}` : ''}`}
+        alt={label ?? ''}
+        aria-hidden={label ? undefined : true}
+        loading="lazy"
+        decoding="async"
+      />
+    );
+  }
+  const pot = POTS[art.pot];
   const { back, front } = drawPlant(art, seed, uid);
   return (
     <svg

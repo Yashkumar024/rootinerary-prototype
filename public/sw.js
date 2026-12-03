@@ -1,6 +1,6 @@
 // Offline cache for the installed web app: the page itself is network-first,
 // built assets (hashed file names) are cache-first.
-const CACHE = 'rootinerary-v1';
+const CACHE = 'rootinerary-v1-photos';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest'])));

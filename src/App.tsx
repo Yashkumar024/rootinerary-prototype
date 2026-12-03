@@ -5,6 +5,7 @@ import { HOME_EVENT, HomeLink } from './components/HomeLink';
 import { buildPlan } from './lib/schedule';
 import { navigate, useRoute } from './lib/router';
 import { useStore } from './lib/store';
+import { Credits } from './screens/Credits';
 import { Discover } from './screens/Discover';
 import { Notebook } from './screens/Notebook';
 import { Onboarding } from './screens/Onboarding';
@@ -74,6 +75,9 @@ export function App() {
       break;
     case 'setup':
       screen = <Setup />;
+      break;
+    case 'credits':
+      screen = <Credits />;
       break;
     default:
       screen = <Discover key={`${first}-${homeKey}`} />;

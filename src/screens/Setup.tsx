@@ -49,6 +49,15 @@ export function Setup() {
             </h2>
             <RhythmSection prefs={state.prefs} update={update} />
           </section>
+          <section className="panel subtle" aria-labelledby="s-about">
+            <h2 id="s-about" className="h3">
+              About
+            </h2>
+            <p className="field-desc">Plant photos are from Unsplash photographers.</p>
+            <a href="#/credits" className="btn btn-ghost">
+              Photo credits
+            </a>
+          </section>
           <section className="panel subtle" aria-labelledby="s-reset">
             <h2 id="s-reset" className="h3">
               Start over

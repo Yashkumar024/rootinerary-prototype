@@ -1,6 +1,7 @@
 import { HomeLink } from '../components/HomeLink';
 import { Icon } from '../components/Icon';
 import { PlantArt } from '../components/PlantArt';
+import { PHOTOS, profileUrl } from '../data/photos';
 import { FitBadge, SaveButton } from '../components/ui';
 import { monthRange, seasonFor } from '../data/locations';
 import { plantById } from '../data/plants';
@@ -57,7 +58,19 @@ export function PlantDetail({ id }: { id: string }) {
           <SaveButton plantId={plant.id} name={plant.name} />
         </div>
         <div className="detail-art">
-          <PlantArt art={plant.art} seed={plant.id} label={`Illustration of ${plant.name}`} />
+          <PlantArt art={plant.art} seed={plant.id} label={`Photo of ${plant.name}`} />
+          {PHOTOS[plant.id] && (
+            <p className="photo-credit">
+              Photo by{' '}
+              <a href={profileUrl(PHOTOS[plant.id].handle)} target="_blank" rel="noreferrer">
+                {PHOTOS[plant.id].photographer}
+              </a>{' '}
+              on{' '}
+              <a href={PHOTOS[plant.id].source} target="_blank" rel="noreferrer">
+                Unsplash
+              </a>
+            </p>
+          )}
         </div>
       </div>
 
