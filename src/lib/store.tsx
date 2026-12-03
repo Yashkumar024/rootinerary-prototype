@@ -4,6 +4,7 @@ import { plantById } from '../data/plants';
 import type { AppState, Health, NotebookEntry, Prefs, Space, TaskKind } from '../types';
 import { assessPlant } from './care';
 import { todayISO } from './dates';
+import { successHaptic, tapHaptic } from './platform';
 import { DEFAULT_CHECK_DAYS } from './labels';
 
 const STORAGE_KEY = 'rootinerary.v1';
@@ -177,6 +178,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const toggleSave = useCallback(
     (plantId: string) => {
       const plant = plantById(plantId);
+      tapHaptic();
       const nb = stateRef.current.notebook;
       const index = nb.findIndex((e) => e.plantId === plantId);
       if (index >= 0) {
@@ -203,6 +205,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const completeTask = useCallback(
     (entryId: string, kind: TaskKind, label: string) => {
       const before = stateRef.current;
+      successHaptic();
       dispatch({ type: 'complete', entryId, kind });
       showToast({ message: `${label}, marked as done`, actionLabel: 'Undo', onAction: () => dispatch({ type: 'restore', state: before }) });
     },

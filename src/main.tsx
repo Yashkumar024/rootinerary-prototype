@@ -5,8 +5,12 @@ import '@fontsource-variable/plus-jakarta-sans';
 import '@fontsource/atkinson-hyperlegible/400.css';
 import '@fontsource/atkinson-hyperlegible/700.css';
 import './styles.css';
+import './ios.css';
 import { App } from './App';
 import { StoreProvider } from './lib/store';
+import { applyPlatform } from './lib/platform';
+
+applyPlatform();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
