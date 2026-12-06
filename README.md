@@ -1,64 +1,92 @@
-# Rootinerary — plant guide & care notebook (prototype)
+# Rootinerary
 
-A responsive React + TypeScript prototype (Vite). All data is local; no backend or API keys.
+**A plant guide and care notebook that starts with where you live.**
+
+Type your city, area or full address, and Rootinerary reads five years of real weather records for that place. It then suggests plants that will actually cope with your climate, your light, your humidity and how often you check on them. Once you save a few, it builds a calm two week care plan around the days you're actually home.
+
+**[Open the live app](https://yashkumar024.github.io/rootinerary-prototype/)** · [iPhone style preview](https://yashkumar024.github.io/rootinerary-prototype/?platform=ios)
+
+<p>
+  <img src="docs/screenshots/1-welcome.jpg" width="200" alt="Welcome screen with a monstera photo and the words Grow, Bloom, Thrive">
+  <img src="docs/screenshots/2-discover.jpg" width="200" alt="Discover screen showing plants suited to the user's place">
+  <img src="docs/screenshots/3-plant.jpg" width="200" alt="Hibiscus plant page with watering, light and care level">
+</p>
+<p>
+  <img src="docs/screenshots/4-why-it-fits.jpg" width="200" alt="Reasons a Boston fern fits the user's setup, with a humidity caution">
+  <img src="docs/screenshots/5-planner.jpg" width="200" alt="Care planner showing today's watering tasks">
+  <img src="docs/screenshots/6-iphone-style.jpg" width="200" alt="The same Discover screen styled for iPhone">
+</p>
+
+## The problem
+
+Most plant apps hand you the same list of "easy houseplants", whether you live in a humid coastal city or a flat in Berlin with the heating on. Their care advice is just as generic: water every 7 days, all year, everywhere. People follow that, the plant struggles, and they decide they're bad with plants.
+
+The real questions are local ones. Will this survive on my balcony in January? Is my flat too dry for it? Can I keep it alive if I only check on it at weekends?
+
+## What it does
+
+1. **Asks where you live, in your own words.** A city, a neighbourhood or a full address all work. The place is matched with OpenStreetMap, and its climate comes from five years of daily weather records (temperature, rain and humidity).
+2. **Works out your climate and seasons.** Each place is put into one of six climates. For warm places, seasons come from that place's own rainfall, so the monsoon lands in the right months for Mumbai and the rainy season lands in October to December for Chennai.
+3. **Scores every plant against your setup.** Space, light, climate, humidity, how often you check in, and size. Each plant gets a plain reason for why it fits, and a caution when something is a stretch.
+4. **Turns saved plants into a care plan.** Watering changes with the season, and tasks move to the days you said you're around.
+
+## Design decisions
+
+**Location is typed, not tracked.** The first version offered preset cities, which left out anyone not on the list, so it became a single question: "Where do you live?" Using your current location is offered, but only when you tap it, and only what you type (or your position, if you choose) is ever sent anywhere.
+
+**Humidity matters more than plant apps admit.** Aloe and a Boston fern can both "like bright light", but only one survives a centrally heated flat in winter. Indoor air is estimated from the climate (heating dries the air, so cold winter climates count as dry indoors) and from the driest month in the weather records. You can override it if you run a humidifier.
+
+**Calm, not guilt.** No streaks, no red overdue badges, no push notifications. Tasks say "Check the soil first", because a fixed schedule is a guess, and missing a day is fine. "Later" moves a task to your next check-in instead of marking it late.
+
+**Your data stays on your phone.** No account, no server and no analytics. Everything is saved in the browser or the app on your device.
+
+**Honest about what's sample data.** The Shops tab shows how finding a plant nearby would work, using clearly labelled sample shops. Real stock would need a partner feed, so the app doesn't pretend.
+
+**Feels native on iPhone.** When it runs as the iOS app, it follows Apple's Human Interface Guidelines: the system font and text sizes, a glass tab bar with labels, 44 point touch targets, iOS switches and haptics. Android and the web keep the brand look.
+
+## Under the hood
+
+- **React 19, TypeScript and Vite.** No UI library; components and the plant fit logic are hand written.
+- **Capacitor** wraps the same code as native iOS and Android projects, and it's also an installable web app with an offline cache.
+- **Free, keyless data.** OpenStreetMap Nominatim for place search (only on submit, per its usage policy) and Open-Meteo for weather history. No API keys, no backend.
+- **Tested logic.** Vitest covers climate classification, season detection, humidity scoring, watering intervals and the care schedule (`npm test`).
+- **Accessible.** Keyboard and screen reader friendly, visible focus, a skip link, focus moved to each new page heading, labelled photos, and support for Reduce Motion and Reduce Transparency.
+
+| Where | What |
+|---|---|
+| `src/lib/placeLookup.ts` | Place search, weather records, climate and season detection |
+| `src/lib/care.ts` | Plant fit scoring and the single watering interval used everywhere |
+| `src/lib/schedule.ts` | The two week care plan around your check-in days |
+| `src/lib/platform.ts`, `src/ios.css` | iPhone styling and haptics |
+| `src/data/` | 19 plants, six climates, sample shops, photo credits |
+
+## What I'd do next
+
+- Real local reminders (opt in), using the phone's own notifications
+- A light journal with photos of your own plants over time
+- More plants, starting with the most searched ones per region
+- Partnering with real nurseries for live stock, replacing the sample shops
+
+## Run it
 
 ```bash
 npm install
 npm run dev      # http://127.0.0.1:5183
+npm test         # logic tests
+npm run deploy   # publish to GitHub Pages
 ```
 
-## Try the main flow
+Add `?platform=ios` to the address to preview the iPhone styling in any browser.
 
-1. **Welcome** → "Get started".
-2. **Where do you live?** Type a city, an area or a full address and press Find (or use your current location).
-   The place's climate and season months come from five years of real weather records, and the
-   best-matching plants appear straight away under "Suits {place}". Offline, you can describe the weather yourself.
-   Then spaces, conditions and check-in rhythm.
-3. **Discover** → filter, toggle "Best matches only", save plants with the bookmark button.
-4. Open a plant for its fit reasons, care guide and season-by-season notes for your location.
-5. **Notebook** → add where it lives, health and notes. Empty notebook offers a starter set.
-6. **Planner** → tick tasks done (with undo), "Later" moves a task to your next check-in, adjust rhythm and per-plant reminders.
-7. **Shops** → "Find it nearby" from a plant, filter by plant / open now, list or schematic map.
-8. **Your setup** (header) changes any preference later; "Reset prototype" starts over.
+### Native apps
 
-## Where things live
+`ios/` and `android/` are Capacitor projects. After any web change, run `npm run cap:sync`.
 
-- `src/data/` — sample plants, the six climates, and **sample** shops (fictional, clearly labelled).
-- `src/lib/care.ts` — fit scoring (space, climate, light, humidity, check-ins, size) and the single watering-interval
-  function used by every screen. Indoor humidity is estimated from the climate (heated winters count as dry) unless
-  the user sets it under Conditions.
-- `src/lib/placeLookup.ts` — place search via OpenStreetMap Nominatim (runs only when the user presses Find,
-  per its usage policy; falls back to Open-Meteo's town search) and climate detection from Open-Meteo weather
-  records. Both are free with no API key. Only what the user types, or their position if they choose, is sent.
-- `src/lib/schedule.ts` — builds the two-week care plan around the user's check-in days.
-- `src/components/PlantArt.tsx` — SVG plant illustrations.
+- **iOS:** install Xcode, then `npm run ios`. Set your team under Signing & Capabilities, and use Product, Archive to upload to App Store Connect.
+- **Android:** install Android Studio, then `npm run android`, and use Build, Generate Signed App Bundle for Google Play.
 
-## Running it on iPhone and Android
+Before publishing, change `appId` in `capacitor.config.ts` to a reverse domain name you own, and add a privacy policy link. App icons come from `scripts/icon.svg` (`npm run icons`).
 
-There are two routes. Both use the same code.
+## Credits
 
-### 1. Installable web app (works today, no app store)
-Live copy: https://yashkumar024.github.io/rootinerary-prototype/ — publish changes with `npm run deploy`
-(builds and pushes `dist/` to the `gh-pages` branch).
-
-`npm run build` produces `dist/`, a PWA with a manifest, icons and an offline cache.
-Host `dist/` on any HTTPS static host (GitHub Pages, Netlify, Vercel, Cloudflare Pages), then:
-- **iPhone (Safari):** Share → *Add to Home Screen*.
-- **Android (Chrome):** menu → *Install app* / *Add to Home screen*.
-
-To try it on your phone over Wi‑Fi first: `npm run phone`, then open the "Network" address it prints
-(phone and Mac on the same network). Installing with an offline cache needs HTTPS, so do that on a hosted copy.
-
-### 2. Native apps for the App Store and Google Play (Capacitor)
-`ios/` and `android/` are native projects that wrap this app. After any web change run `npm run cap:sync`.
-
-- **iOS:** install Xcode from the Mac App Store, then `npm run ios` to open the project.
-  Set your Team under *Signing & Capabilities*, run on a simulator or a plugged-in iPhone,
-  then *Product → Archive* to upload to App Store Connect. Publishing needs an Apple Developer account.
-- **Android:** install Android Studio, then `npm run android` to open the project.
-  Run on an emulator or a USB-connected phone, then *Build → Generate Signed App Bundle* for Google Play.
-  Publishing needs a Google Play Console account.
-
-Before publishing, change `appId` in `capacitor.config.ts` to a reverse-domain name you own,
-and add a privacy policy link (the app stores data only on the device).
-App icons and splash screens come from `scripts/icon.svg`; regenerate them with `npm run icons`.
+Plant photos are from Unsplash photographers, used under the [Unsplash License](https://unsplash.com/license). Each one is credited in the app and listed in [public/photos/CREDITS.md](public/photos/CREDITS.md). Place search by [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, and weather data by [Open-Meteo](https://open-meteo.com/).

@@ -11,6 +11,7 @@ import { StatusBar, Style } from '@capacitor/status-bar';
 const PREVIEW_KEY = 'rootinerary.platform';
 
 function detectIOS(): boolean {
+  if (typeof window === 'undefined') return false; // tests and other non-browser runs
   const asked = new URLSearchParams(window.location.search).get('platform');
   if (asked) sessionStorage.setItem(PREVIEW_KEY, asked);
   const preview = sessionStorage.getItem(PREVIEW_KEY);

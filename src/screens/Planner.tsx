@@ -172,7 +172,7 @@ export function Planner() {
           {state.notebook.map((e) => (
             <ReminderRow key={e.id} entry={e} />
           ))}
-          <SampleNote>Reminders appear here in the planner. This prototype doesn’t send notifications.</SampleNote>
+          <SampleNote>Reminders show up here in your planner. The app doesn’t send push notifications, so nothing nags you.</SampleNote>
         </aside>
       </div>
     </div>

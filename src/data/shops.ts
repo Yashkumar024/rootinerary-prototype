@@ -1,7 +1,7 @@
 import type { LocationInfo, Shop } from '../types';
 
 /**
- * SAMPLE DATA: fictional shops for prototype purposes only.
+ * SAMPLE DATA: fictional shops to show how the feature works.
  * Names, addresses and opening hours are illustrative, not live listings.
  */
 const h = (open: string, close: string): [string, string] => [open, close];

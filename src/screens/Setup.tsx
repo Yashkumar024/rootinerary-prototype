@@ -73,7 +73,7 @@ export function Setup() {
                 }
               }}
             >
-              Reset prototype
+              Start over
             </button>
           </section>
         </div>
