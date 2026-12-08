@@ -2753,3 +2753,8 @@ a.loc-pick:hover {
 .credit-text span {
   color: rgba(21, 28, 23, 0.68);
 }
+
+/* The setup stepper sizes itself to the screen, so the page under it doesn't need to scroll */
+.main:has(.stepper) {
+  padding-bottom: 0;
+}

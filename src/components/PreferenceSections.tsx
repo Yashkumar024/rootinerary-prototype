@@ -77,12 +77,15 @@ export function LocationSection({
   prefs,
   update,
   linkPlants = false,
+  showPicks = true,
   chosen = true,
   onChosen,
 }: {
   prefs: Prefs;
   update: Update;
   linkPlants?: boolean;
+  /** Show the four best-matching plants under the chosen place */
+  showPicks?: boolean;
   /** False until the user has picked a place (first-run setup). */
   chosen?: boolean;
   onChosen?: () => void;
@@ -229,7 +232,7 @@ export function LocationSection({
               </span>
             </div>
           </div>
-          <LocationPicks prefs={prefs} linkPlants={linkPlants} />
+          {showPicks && <LocationPicks prefs={prefs} linkPlants={linkPlants} />}
         </>
       )}
 

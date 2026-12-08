@@ -11,9 +11,6 @@ const STEPS = [
   { id: 'routine', label: 'Routine', title: 'How does your week look?' },
 ] as const;
 
-/** Space kept under the stepper for the floating tab bar. */
-const BOTTOM_RESERVE = 96;
-
 /**
  * Preferences as swipeable step cards: Location, Spaces, Conditions, Routine.
  * Swipe sideways, use Back and Next, or tap a segment of the progress bar.
@@ -28,17 +25,25 @@ export function Setup() {
   const stepper = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
 
-  // The stepper fills the screen above the tab bar, so each card scrolls on its own if it must.
+  // The stepper fills the screen down to just above the floating tab bar, measured from the bar
+  // itself, so it fits whatever browser bars a phone shows. Cards scroll on their own if they must.
   useLayoutEffect(() => {
     const fit = () => {
       const el = stepper.current;
       if (!el) return;
-      const top = el.getBoundingClientRect().top + window.scrollY;
-      el.style.height = `${Math.max(420, window.innerHeight - top - BOTTOM_RESERVE)}px`;
+      const top = el.getBoundingClientRect().top;
+      const bar = document.querySelector('.tab-bar')?.getBoundingClientRect();
+      const viewport = window.visualViewport?.height ?? window.innerHeight;
+      const bottom = bar && bar.height ? Math.min(bar.top, viewport) - 12 : viewport - 24;
+      el.style.height = `${Math.max(360, bottom - top)}px`;
     };
     fit();
     window.addEventListener('resize', fit);
-    return () => window.removeEventListener('resize', fit);
+    window.visualViewport?.addEventListener('resize', fit);
+    return () => {
+      window.removeEventListener('resize', fit);
+      window.visualViewport?.removeEventListener('resize', fit);
+    };
   }, []);
 
   const stepWidth = () => {
@@ -104,7 +109,7 @@ export function Setup() {
                 Step {i + 1} · {s.label}
               </p>
               <h2 id={`step-${s.id}`}>{s.title}</h2>
-              {s.id === 'location' && <LocationSection prefs={state.prefs} update={update} linkPlants />}
+              {s.id === 'location' && <LocationSection prefs={state.prefs} update={update} showPicks={false} />}
               {s.id === 'spaces' && <SpacesSection prefs={state.prefs} update={update} />}
               {s.id === 'conditions' && <ConditionsSection prefs={state.prefs} update={update} />}
               {s.id === 'routine' && (
