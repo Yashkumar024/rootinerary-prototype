@@ -537,6 +537,8 @@ select {
   padding-right: 40px;
 }
 .panel input[type='text'],
+.sheet input[type='text'],
+.sheet select,
 .panel select,
 .panel textarea,
 .onboarding input[type='text'] {
@@ -599,6 +601,7 @@ textarea:focus-visible {
   transition: border-color 0.15s, background 0.15s;
 }
 .onboarding .choice,
+.sheet .choice,
 .panel .choice {
   background: var(--bg);
 }
@@ -2294,6 +2297,188 @@ a.loc-pick:hover {
 }
 .setup .choice-grid {
   --cols: 1 !important;
+}
+
+/* ---------- Setup: summary cards, one sheet at a time ---------- */
+.pref-cards {
+  list-style: none;
+  margin: 0 0 16px;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.pref-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  min-height: 156px;
+  padding: 16px 16px 44px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  box-shadow: 0 1px 2px rgba(21, 28, 23, 0.04);
+  transition: transform 0.1s;
+}
+.pref-card:active {
+  transform: scale(0.98);
+}
+.pref-card-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  background: var(--lime-soft);
+  color: var(--green);
+  display: grid;
+  place-items: center;
+  margin-bottom: 8px;
+}
+.pref-card-title {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+.pref-card-value {
+  color: var(--ink-2);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.pref-card-go {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+}
+.setup-done {
+  margin-bottom: 14px;
+}
+.setup-links {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  font-size: 0.95rem;
+}
+.setup-links a {
+  font-weight: 700;
+}
+@media (min-width: 900px) {
+  .pref-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .setup-done {
+    width: auto;
+  }
+}
+
+body.sheet-open {
+  overflow: hidden;
+}
+.sheet {
+  border: 0;
+  padding: 0;
+  margin: auto auto 0;
+  width: 100%;
+  max-width: 640px;
+  max-height: 90dvh;
+  border-radius: 28px 28px 0 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 -10px 40px rgba(21, 28, 23, 0.18);
+  animation: sheet-up 0.26s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.sheet::backdrop {
+  background: rgba(21, 28, 23, 0.38);
+}
+.sheet-inner {
+  display: flex;
+  flex-direction: column;
+  max-height: 90dvh;
+}
+.sheet-head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 22px 20px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.sheet-head h2 {
+  margin: 0;
+}
+.sheet-grabber {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 40px;
+  height: 5px;
+  margin-left: -20px;
+  border-radius: 3px;
+  background: var(--line-strong);
+}
+.sheet-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px calc(24px + var(--safe-bottom));
+}
+/* Compact two-column choices inside sheets, so each section fits with little scrolling */
+.setup .sheet .choice-grid {
+  --cols: 2 !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px;
+}
+.sheet .choice {
+  padding: 12px 36px 12px 12px;
+  gap: 8px;
+}
+.sheet .choice-label {
+  font-size: 0.95rem;
+}
+.sheet .choice-hint {
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+.sheet .choice-tick {
+  top: 10px;
+  right: 10px;
+  width: 20px;
+  height: 20px;
+}
+.sheet .choice-icon {
+  display: none;
+}
+.sheet .field {
+  margin-bottom: 18px;
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}
+@media (min-width: 700px) {
+  .sheet {
+    margin: auto;
+    border-radius: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
 }
 
 /* ---------- Toast ---------- */
