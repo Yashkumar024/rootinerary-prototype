@@ -109,7 +109,7 @@ export function Setup() {
                 Step {i + 1} · {s.label}
               </p>
               <h2 id={`step-${s.id}`}>{s.title}</h2>
-              {s.id === 'location' && <LocationSection prefs={state.prefs} update={update} showPicks={false} />}
+              {s.id === 'location' && <LocationSection prefs={state.prefs} update={update} />}
               {s.id === 'spaces' && <SpacesSection prefs={state.prefs} update={update} />}
               {s.id === 'conditions' && <ConditionsSection prefs={state.prefs} update={update} />}
               {s.id === 'routine' && (

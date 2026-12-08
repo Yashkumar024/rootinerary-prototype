@@ -120,24 +120,27 @@ export function App() {
         {screen}
       </main>
 
-      <nav aria-label="Main" className="tab-bar">
-        {NAV.map((n) => {
-          const on = activeTab === n.path;
-          return (
-            <a key={n.path} href={`#${n.path}`} className={on ? 'is-active' : ''} aria-current={on ? 'page' : undefined}>
-              <span className="tab-icon">
-                <Icon name={n.icon} size={22} />
-                {n.path === '/planner' && readyCount > 0 && (
-                  <span className="badge" aria-label={`${readyCount} ready today`}>
-                    {readyCount}
-                  </span>
-                )}
-              </span>
-              <span className="tab-label">{n.label}</span>
-            </a>
-          );
-        })}
-      </nav>
+      {/* Setup is a step-by-step flow with its own Back and Next, so the tab bar steps aside */}
+      {first !== 'setup' && (
+        <nav aria-label="Main" className="tab-bar">
+          {NAV.map((n) => {
+            const on = activeTab === n.path;
+            return (
+              <a key={n.path} href={`#${n.path}`} className={on ? 'is-active' : ''} aria-current={on ? 'page' : undefined}>
+                <span className="tab-icon">
+                  <Icon name={n.icon} size={22} />
+                  {n.path === '/planner' && readyCount > 0 && (
+                    <span className="badge" aria-label={`${readyCount} ready today`}>
+                      {readyCount}
+                    </span>
+                  )}
+                </span>
+                <span className="tab-label">{n.label}</span>
+              </a>
+            );
+          })}
+        </nav>
+      )}
       <Toast />
     </>
   );

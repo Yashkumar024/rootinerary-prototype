@@ -1,7 +1,6 @@
-import { useMemo, useState, type CSSProperties, type FormEvent } from 'react';
-import { CLIMATES, hemisphereSeasons, seasonFor } from '../data/locations';
-import { PLANTS } from '../data/plants';
-import { assessPlant, estimateIndoorAir } from '../lib/care';
+import { useState, type FormEvent } from 'react';
+import { CLIMATES, hemisphereSeasons } from '../data/locations';
+import { estimateIndoorAir } from '../lib/care';
 import { locationFromPlace, reversePlace, searchAddress, type PlaceResult } from '../lib/placeLookup';
 import {
   AIR_LABEL,
@@ -18,74 +17,20 @@ import {
 } from '../lib/labels';
 import type { CheckFrequency, ClimateId, IndoorAir, Light, LocationInfo, Prefs, Shelter, SizeOption, Space } from '../types';
 import { Icon } from './Icon';
-import { PlantArt } from './PlantArt';
-import { ChoiceGroup, FitBadge } from './ui';
+import { ChoiceGroup } from './ui';
 
 type Update = (p: Partial<Prefs>) => void;
-
-/** The best few plants for the chosen place, using the same fit scoring as Discover. */
-function LocationPicks({ prefs, linkPlants }: { prefs: Prefs; linkPlants: boolean }) {
-  const picks = useMemo(
-    () =>
-      PLANTS.map((p) => ({ plant: p, a: assessPlant(p, prefs) }))
-        .sort((x, y) => y.a.score - x.a.score || x.plant.name.localeCompare(y.plant.name))
-        .slice(0, 4),
-    [prefs],
-  );
-  return (
-    <section className="loc-picks" aria-label={`Plants that suit ${prefs.location.name}`}>
-      <div className="loc-picks-head">
-        <h3>Suits {prefs.location.name}</h3>
-        <span className="muted">{seasonFor(prefs.location, new Date()).label} now</span>
-      </div>
-      <ul>
-        {picks.map(({ plant, a }) => {
-          const inner = (
-            <>
-              <span className="loc-pick-art" style={{ '--tint': plant.art.tint } as CSSProperties} aria-hidden="true">
-                <PlantArt art={plant.art} seed={plant.id} />
-              </span>
-              <span className="loc-pick-text">
-                <strong>{plant.name}</strong>
-                <FitBadge level={a.level} />
-              </span>
-            </>
-          );
-          return (
-            <li key={plant.id}>
-              {linkPlants ? (
-                <a href={`#/plant/${plant.id}`} className="loc-pick">
-                  {inner}
-                </a>
-              ) : (
-                <div className="loc-pick">{inner}</div>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-      <p className="field-desc">
-        {linkPlants ? 'Updates as you change your setup.' : 'Your next answers (space, light, routine) will sharpen these.'}
-      </p>
-    </section>
-  );
-}
 
 type Lookup = { status: 'idle' | 'searching' | 'done' | 'error'; results: PlaceResult[] };
 
 export function LocationSection({
   prefs,
   update,
-  linkPlants = false,
-  showPicks = true,
   chosen = true,
   onChosen,
 }: {
   prefs: Prefs;
   update: Update;
-  linkPlants?: boolean;
-  /** Show the four best-matching plants under the chosen place */
-  showPicks?: boolean;
   /** False until the user has picked a place (first-run setup). */
   chosen?: boolean;
   onChosen?: () => void;
@@ -232,16 +177,15 @@ export function LocationSection({
               </span>
             </div>
           </div>
-          {showPicks && <LocationPicks prefs={prefs} linkPlants={linkPlants} />}
         </>
       )}
 
       <div className="place-alt">
         <button type="button" className="text-btn" onClick={askDevice} disabled={checking != null}>
-          <Icon name="locate" size={18} /> Use my current location instead
+          <Icon name="locate" size={18} /> Use my current location
         </button>
         <button type="button" className="text-btn" onClick={() => setManual(!manual)} aria-expanded={manual}>
-          {manual ? 'Hide' : 'Can’t find it, or offline? Describe the weather'}
+          {manual ? 'Hide the weather options' : 'Can’t find it? Describe the weather'}
         </button>
       </div>
 
