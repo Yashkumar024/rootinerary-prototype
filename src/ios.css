@@ -360,27 +360,15 @@
   font-weight: 600;
 }
 
-/* Setup cards and sheets */
-.ios .pref-card {
+/* Setup step cards */
+.ios .step-card {
   border-radius: 26px;
 }
-.ios .pref-card-title {
-  font-family: var(--sans);
-  font-size: 17px;
-  font-weight: 600;
+.ios .step-card h2 {
+  font-size: 22px;
 }
-.ios .pref-card-value {
-  font-size: 15px;
-}
-.ios .sheet {
-  border-radius: 38px 38px 0 0;
-}
-.ios .sheet-head {
-  border-bottom: 0;
-}
-.ios .sheet-head h2 {
-  font-size: 17px;
-  font-weight: 600;
+.ios .progress-step.is-on {
+  background: var(--ios-tint);
 }
 
 /* Respect Reduce Motion and Reduce Transparency, as Apple asks */

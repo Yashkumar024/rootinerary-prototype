@@ -1,150 +1,151 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { ConditionsSection, LocationSection, RhythmSection, SpacesSection } from '../components/PreferenceSections';
 import { Icon } from '../components/Icon';
-import { CLIMATES } from '../data/locations';
-import { indoorAir } from '../lib/care';
-import { AIR_LABEL, CHECK_LABEL, LIGHT_LABEL, SIZE_LABEL, SPACE_LABEL } from '../lib/labels';
-import { navigate, useRoute } from '../lib/router';
 import { useStore } from '../lib/store';
 import type { Prefs } from '../types';
 
-/** True when the sheet was opened from a card, so closing can step back instead of adding history. */
-let openedFromCard = false;
+const STEPS = [
+  { id: 'location', label: 'Location', title: 'Where do you live?' },
+  { id: 'spaces', label: 'Spaces', title: 'Where do your plants live?' },
+  { id: 'conditions', label: 'Conditions', title: 'Describe the conditions' },
+  { id: 'routine', label: 'Routine', title: 'How does your week look?' },
+] as const;
 
-type SectionId = 'location' | 'spaces' | 'conditions' | 'routine';
+/** Space kept under the stepper for the floating tab bar. */
+const BOTTOM_RESERVE = 96;
 
-const SECTIONS: { id: SectionId; title: string; icon: string }[] = [
-  { id: 'location', title: 'Location', icon: 'pin' },
-  { id: 'spaces', title: 'Spaces', icon: 'home' },
-  { id: 'conditions', title: 'Conditions', icon: 'sun' },
-  { id: 'routine', title: 'Routine', icon: 'clock' },
-];
-
-function summary(id: SectionId, prefs: Prefs): string {
-  switch (id) {
-    case 'location':
-      return `${prefs.location.name}, ${CLIMATES[prefs.location.climate].label.toLowerCase()}`;
-    case 'spaces':
-      return prefs.spaces.map((s) => SPACE_LABEL[s]).join(', ') || 'None chosen yet';
-    case 'conditions':
-      return `${LIGHT_LABEL[prefs.light]}, ${SIZE_LABEL[prefs.size].toLowerCase()} space, ${AIR_LABEL[indoorAir(prefs)].toLowerCase()} air`;
-    case 'routine':
-      return `${CHECK_LABEL[prefs.checkFrequency]}, in the ${prefs.reminderTime}`;
-  }
-}
-
+/**
+ * Preferences as swipeable step cards: Location, Spaces, Conditions, Routine.
+ * Swipe sideways, use Back and Next, or tap a segment of the progress bar.
+ * Changes save as you go, so people can stop at any step.
+ */
 export function Setup() {
   const { state, dispatch } = useStore();
-  const route = useRoute();
   const update = (p: Partial<Prefs>) => dispatch({ type: 'setPrefs', prefs: p });
-  const open = SECTIONS.find((s) => s.id === route.segments[1]);
+
+  const [startAt] = useState(() => Math.max(0, STEPS.findIndex((s) => s.id === window.location.hash.split('/')[2])));
+  const [index, setIndex] = useState(startAt);
+  const stepper = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+
+  // The stepper fills the screen above the tab bar, so each card scrolls on its own if it must.
+  useLayoutEffect(() => {
+    const fit = () => {
+      const el = stepper.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      el.style.height = `${Math.max(420, window.innerHeight - top - BOTTOM_RESERVE)}px`;
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+
+  const stepWidth = () => {
+    const card = track.current?.querySelector<HTMLElement>('.step-card');
+    return card ? card.offsetWidth + 12 : 1;
+  };
+
+  // Open on the step named in the address, e.g. #/setup/conditions
+  useLayoutEffect(() => {
+    const t = track.current;
+    if (t && startAt) t.scrollLeft = startAt * stepWidth();
+  }, [startAt]);
+
+  const goTo = useCallback((i: number) => {
+    const t = track.current;
+    if (!t) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    t.scrollTo({ left: i * stepWidth(), behavior: reduce ? 'auto' : 'smooth' });
+  }, []);
+
+  const onScroll = () => {
+    const t = track.current;
+    if (!t) return;
+    const i = Math.round(t.scrollLeft / stepWidth());
+    if (i !== index && i >= 0 && i < STEPS.length) setIndex(i);
+  };
+
+  // Keep the address in step without adding history entries for every swipe.
+  useEffect(() => {
+    history.replaceState(null, '', `#/setup/${STEPS[index].id}`);
+  }, [index]);
+
+  const last = index === STEPS.length - 1;
 
   return (
     <div className="screen setup">
-      <header className="screen-head">
-        <div>
-          <p className="eyebrow">Your setup</p>
-          <h1 tabIndex={-1} className="route-heading">
-            Your preferences
-          </h1>
-          <p className="lead">Tap a card to change it. Suggestions and your care plan update straight away.</p>
+      <h1 tabIndex={-1} className="route-heading sr-only">
+        Your preferences
+      </h1>
+      <div className="stepper" ref={stepper}>
+        <div className="stepper-top">
+          <div className="progress" role="group" aria-label="Preference steps">
+            {STEPS.map((s, i) => (
+              <button
+                key={s.id}
+                type="button"
+                className={`progress-step${i <= index ? ' is-on' : ''}`}
+                aria-label={`Step ${i + 1}: ${s.label}`}
+                aria-current={i === index ? 'step' : undefined}
+                onClick={() => goTo(i)}
+              />
+            ))}
+          </div>
+          <span className="progress-count" aria-live="polite">
+            {index + 1}/{STEPS.length}
+          </span>
         </div>
-      </header>
 
-      <ul className="pref-cards">
-        {SECTIONS.map((s) => (
-          <li key={s.id}>
-            <a href={`#/setup/${s.id}`} className="pref-card" onClick={() => (openedFromCard = true)}>
-              <span className="pref-card-icon" aria-hidden="true">
-                <Icon name={s.icon} size={22} />
-              </span>
-              <span className="pref-card-title">{s.title}</span>
-              <span className="pref-card-value">{summary(s.id, state.prefs)}</span>
-              <span className="pref-card-go" aria-hidden="true">
-                <Icon name="arrowRight" size={18} />
-              </span>
-            </a>
-          </li>
-        ))}
-      </ul>
+        <div className="step-track" ref={track} onScroll={onScroll}>
+          {STEPS.map((s, i) => (
+            <section key={s.id} className="step-card" aria-labelledby={`step-${s.id}`} inert={i !== index}>
+              <p className="eyebrow">
+                Step {i + 1} · {s.label}
+              </p>
+              <h2 id={`step-${s.id}`}>{s.title}</h2>
+              {s.id === 'location' && <LocationSection prefs={state.prefs} update={update} linkPlants />}
+              {s.id === 'spaces' && <SpacesSection prefs={state.prefs} update={update} />}
+              {s.id === 'conditions' && <ConditionsSection prefs={state.prefs} update={update} />}
+              {s.id === 'routine' && (
+                <>
+                  <RhythmSection prefs={state.prefs} update={update} />
+                  <div className="setup-links">
+                    <a href="#/credits">Photo credits</a>
+                    <button
+                      type="button"
+                      className="link-button"
+                      onClick={() => {
+                        if (window.confirm('Clear your setup and notebook? This can’t be undone.')) {
+                          dispatch({ type: 'reset' });
+                          window.location.hash = '#/welcome';
+                        }
+                      }}
+                    >
+                      Start over
+                    </button>
+                  </div>
+                </>
+              )}
+            </section>
+          ))}
+        </div>
 
-      <a href="#/discover" className="btn btn-primary btn-block setup-done">
-        See updated plants <Icon name="arrowRight" size={18} />
-      </a>
-
-      <div className="setup-links">
-        <a href="#/credits">Photo credits</a>
-        <button
-          type="button"
-          className="link-button"
-          onClick={() => {
-            if (window.confirm('Clear your setup and notebook? This can’t be undone.')) {
-              dispatch({ type: 'reset' });
-              window.location.hash = '#/welcome';
-            }
-          }}
-        >
-          Start over
-        </button>
-      </div>
-
-      {open && (
-        <Sheet title={open.title}>
-          {open.id === 'location' && <LocationSection prefs={state.prefs} update={update} linkPlants />}
-          {open.id === 'spaces' && <SpacesSection prefs={state.prefs} update={update} />}
-          {open.id === 'conditions' && <ConditionsSection prefs={state.prefs} update={update} />}
-          {open.id === 'routine' && <RhythmSection prefs={state.prefs} update={update} />}
-        </Sheet>
-      )}
-    </div>
-  );
-}
-
-/** One preference section at a time, in a sheet over the cards. Back, Escape or Done closes it. */
-function Sheet({ title, children }: { title: string; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const close = () => {
-    if (openedFromCard) history.back();
-    else navigate('/setup');
-    openedFromCard = false;
-  };
-
-  useEffect(() => {
-    const d = ref.current;
-    if (d && !d.open) d.showModal();
-    document.body.classList.add('sheet-open');
-    return () => {
-      document.body.classList.remove('sheet-open');
-      openedFromCard = false;
-    };
-  }, []);
-
-  return (
-    <dialog
-      ref={ref}
-      className="sheet"
-      aria-labelledby="sheet-title"
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onClick={(e) => {
-        // A tap on the dimmed backdrop closes the sheet
-        if (e.target === e.currentTarget) close();
-      }}
-    >
-      <div className="sheet-inner">
-        <div className="sheet-head">
-          <span className="sheet-grabber" aria-hidden="true" />
-          <h2 id="sheet-title" className="h3">
-            {title}
-          </h2>
-          <button type="button" className="btn btn-lime btn-small" onClick={close}>
-            Done
+        <div className="stepper-nav">
+          <button type="button" className="round-btn" aria-label="Previous step" disabled={index === 0} onClick={() => goTo(index - 1)}>
+            <Icon name="arrowLeft" size={22} />
           </button>
+          {last ? (
+            <a href="#/discover" className="btn btn-lime stepper-next">
+              See my plants <Icon name="arrowRight" size={18} />
+            </a>
+          ) : (
+            <button type="button" className="btn btn-dark stepper-next" onClick={() => goTo(index + 1)}>
+              Next: {STEPS[index + 1].label} <Icon name="arrowRight" size={18} />
+            </button>
+          )}
         </div>
-        <div className="sheet-body">{children}</div>
       </div>
-    </dialog>
+    </div>
   );
 }
