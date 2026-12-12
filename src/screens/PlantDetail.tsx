@@ -156,6 +156,15 @@ export function PlantDetail({ id }: { id: string }) {
             </dd>
           </div>
           <div>
+            <dt>Cold limit</dt>
+            <dd>
+              About {plant.minTempC} °C
+              <span className="dd-sub">
+                {plant.minTempC <= -5 ? 'Hardy, it can stay outside through frosty winters' : plant.minTempC <= 2 ? 'Takes a light frost at most' : 'Frost tender, keep it warm in winter'}
+              </span>
+            </dd>
+          </div>
+          <div>
             <dt>Watering right now</dt>
             <dd>
               {everyDaysText(water.days).replace(/^./, (c) => c.toUpperCase())}

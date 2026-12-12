@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PRESET_LOCATIONS } from '../../data/locations';
-import { plantById } from '../../data/plants';
+import { PLANTS, plantById } from '../../data/plants';
 import { DEFAULT_PREFS } from '../store';
 import type { Prefs } from '../../types';
 import { assessPlant, estimateIndoorAir, everyDaysText, outdoorAir, waterInterval } from '../care';
@@ -58,5 +58,48 @@ describe('everyDaysText', () => {
     expect(everyDaysText(7)).toBe('about once a week');
     expect(everyDaysText(30)).toBe('about once a month');
     expect(everyDaysText(5)).toBe('about every 5 days');
+  });
+});
+
+describe('winter survival outdoors (cold limits from Wikipedia)', () => {
+  const outside = (id: string, place: string, spaces: Prefs['spaces'], light: Prefs['light'] = 'sun') =>
+    assessPlant(plantById(id)!, prefs({ location: loc(place), spaces, light }));
+
+  it('never calls a frost tender plant a good fit on a balcony with frosty winters', () => {
+    for (const place of ['berlin', 'toronto', 'london']) {
+      for (const p of PLANTS.filter((x) => x.minTempC > 0)) {
+        const a = assessPlant(p, prefs({ location: loc(place), spaces: ['balcony'], light: 'sun' }));
+        expect(a.level, `${p.id} in ${place}`).not.toMatch(/great|good/);
+      }
+    }
+  });
+
+  it('explains the winter problem with the cold limit', () => {
+    const a = outside('hibiscus', 'berlin', ['balcony']);
+    expect(a.cautions.join(' ')).toMatch(/Won’t survive winter outside in Berlin.*10 °C/);
+  });
+
+  it('still recommends hardy lavender in Berlin', () => {
+    expect(outside('lavender', 'berlin', ['outdoor']).level).toBe('great');
+  });
+
+  it('never calls rosemary a great fit in Berlin, and asks for winter protection', () => {
+    const a = outside('rosemary', 'berlin', ['balcony']);
+    expect(a.level).not.toBe('great');
+    expect(a.cautions.join(' ')).toMatch(/wrap the pot/);
+  });
+
+  it('keeps tropical favourites as great fits on a Hyderabad balcony', () => {
+    for (const id of ['hibiscus', 'mogra', 'curry-leaf', 'snake-plant']) {
+      expect(outside(id, 'uppal-hyderabad', ['balcony'], 'bright').level, id).toBe('great');
+    }
+  });
+
+  it('keeps tropical plants fine indoors in Berlin', () => {
+    expect(outside('snake-plant', 'berlin', ['indoor'], 'medium').level).toBe('great');
+  });
+
+  it('gives every plant a cold limit', () => {
+    for (const p of PLANTS) expect(typeof p.minTempC, p.id).toBe('number');
   });
 });

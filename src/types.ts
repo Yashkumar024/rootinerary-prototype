@@ -92,6 +92,8 @@ export interface Plant {
   /** Longest comfortable gap between check-ins in its busiest season */
   maxGapDays: number;
   humidity: HumidityNeed;
+  /** Lowest temperature (°C) it takes without damage, from Wikipedia where it gives one */
+  minTempC: number;
   /** Climates where it can live outdoors all year */
   outdoorClimates: ClimateId[];
   needsShelter?: boolean;

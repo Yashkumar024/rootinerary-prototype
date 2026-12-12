@@ -97,13 +97,25 @@ function assessPlacement(plant: Plant, prefs: Prefs, placement: Space): Assessme
   if (placement !== 'indoor') {
     if (plant.outdoorClimates.includes(loc.climate)) {
       reasons.push(`Can live ${placement === 'balcony' ? 'on a balcony' : 'outside'} in ${city} all year`);
+    } else if (group === 'cool' && plant.minTempC <= -5) {
+      // Fairly hardy, but the hardest frosts can still kill it in a pot.
+      minor += 2;
+      cautions.push(`Hardy to about ${plant.minTempC} °C, so wrap the pot or move it against a wall in the hardest frosts`);
+    } else if (group === 'cool') {
+      // Winters with frost kill tender plants left outside, so this is summer-only at best.
+      const limit = `it’s damaged below about ${plant.minTempC} °C`;
+      if (plant.spaces.includes('indoor')) {
+        major++;
+        cautions.push(
+          `Won’t survive winter outside in ${city} (${limit}). It can go out in summer, but needs a bright spot indoors from autumn to spring`,
+        );
+      } else {
+        major += 2;
+        cautions.push(`Won’t survive winter outside in ${city} (${limit}), and it doesn’t do well indoors`);
+      }
     } else if (plant.spaces.includes('indoor')) {
       minor++;
-      cautions.push(
-        group === 'cool'
-          ? `Outside in ${city} only in the warmer months, so bring it indoors before frost`
-          : `May struggle outside in ${city}’s hottest or wettest weeks, so move it to shade or indoors then`,
-      );
+      cautions.push(`May struggle outside in ${city}’s hottest or wettest weeks, so move it to shade or indoors then`);
     } else {
       major++;
       cautions.push(`Finds ${city}’s weather hard outdoors`);

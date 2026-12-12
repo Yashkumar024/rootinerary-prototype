@@ -27,7 +27,7 @@ The real questions are local ones. Will this survive on my balcony in January? I
 
 1. **Asks where you live, in your own words.** A city, a neighbourhood or a full address all work. The place is matched with OpenStreetMap, and its climate comes from five years of daily weather records (temperature, rain and humidity).
 2. **Works out your climate and seasons.** Each place is put into one of six climates. For warm places, seasons come from that place's own rainfall, so the monsoon lands in the right months for Mumbai and the rainy season lands in October to December for Chennai.
-3. **Scores every plant against your setup.** Space, light, climate, humidity, how often you check in, and size. Each plant gets a plain reason for why it fits, and a caution when something is a stretch.
+3. **Scores every plant against your setup.** Space, light, climate, winter cold, humidity, how often you check in, and size. Each plant gets a plain reason for why it fits, and a caution when something is a stretch.
 4. **Turns saved plants into a care plan.** Watering changes with the season, and tasks move to the days you said you're around.
 
 ## Design decisions
@@ -89,4 +89,4 @@ Before publishing, change `appId` in `capacitor.config.ts` to a reverse domain n
 
 ## Credits
 
-Plant photos are from Unsplash photographers, used under the [Unsplash License](https://unsplash.com/license). Each one is credited in the app and listed in [public/photos/CREDITS.md](public/photos/CREDITS.md). Place search by [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, and weather data by [Open-Meteo](https://open-meteo.com/).
+Plant photos are from Unsplash photographers, used under the [Unsplash License](https://unsplash.com/license). Each one is credited in the app and listed in [public/photos/CREDITS.md](public/photos/CREDITS.md). Place search by [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, and weather data by [Open-Meteo](https://open-meteo.com/). Each plant's cold limit and native climate were checked against its Wikipedia article.
