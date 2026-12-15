@@ -26,3 +26,11 @@ AI generated, and none was an Unsplash+ photo. Downloaded at 1080 px wide.
 | spider-plant.jpg | Elly M (@ellyendeavours) | https://unsplash.com/photos/prCbDA4wJ_0 | 2022-11-10 |
 | rosemary.jpg | Zé Maria (@zmefc) | https://unsplash.com/photos/v5Px2pav-MM | 2020-10-19 |
 | parlor-palm.jpg | Natalie Kinnear (@nataliekinnear) | https://unsplash.com/photos/Uii3CSyuItI | 2023-06-20 |
+| thyme.jpg | Mitosh (@mitosh) | https://unsplash.com/photos/ktT7DtB1Apw | 2020-07-06 |
+| mint.jpg | Eleanor Chen (@chenyueg) | https://unsplash.com/photos/IytUViSv3GQ | 2020-05-08 |
+| ivy.jpg | Wyxina Tresse (@wyxina) | https://unsplash.com/photos/467h7sgPtTk | 2025-06-10 |
+| heuchera.jpg | jameskitt616 (@jameskitt616) | https://unsplash.com/photos/hH4m5OiXYc8 | 2026-10-10 |
+| sedum.jpg | T (@tanyabarrow) | https://unsplash.com/photos/gcO3Owmitoc | 2025-10-18 |
+| hellebore.jpg | Z N (@znphotogarphy) | https://unsplash.com/photos/PnB3RAYdO0w | 2024-08-03 |
+
+The last six rows were checked the same way on 15 December 2026.

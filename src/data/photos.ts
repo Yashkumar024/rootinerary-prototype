@@ -34,6 +34,12 @@ export const PHOTOS: Record<string, PlantPhoto> = {
   'spider-plant': { photographer: 'Elly M', handle: 'ellyendeavours', source: 'https://unsplash.com/photos/prCbDA4wJ_0', published: '2022-11-10' },
   rosemary: { photographer: 'Zé Maria', handle: 'zmefc', source: 'https://unsplash.com/photos/v5Px2pav-MM', published: '2020-10-19' },
   'parlor-palm': { photographer: 'Natalie Kinnear', handle: 'nataliekinnear', source: 'https://unsplash.com/photos/Uii3CSyuItI', published: '2023-06-20' },
+  thyme: { photographer: 'Mitosh', handle: 'mitosh', source: 'https://unsplash.com/photos/ktT7DtB1Apw', published: '2020-07-06' },
+  mint: { photographer: 'Eleanor Chen', handle: 'chenyueg', source: 'https://unsplash.com/photos/IytUViSv3GQ', published: '2020-05-08' },
+  ivy: { photographer: 'Wyxina Tresse', handle: 'wyxina', source: 'https://unsplash.com/photos/467h7sgPtTk', published: '2025-06-10' },
+  heuchera: { photographer: 'jameskitt616', handle: 'jameskitt616', source: 'https://unsplash.com/photos/hH4m5OiXYc8', published: '2026-10-10' },
+  sedum: { photographer: 'T', handle: 'tanyabarrow', source: 'https://unsplash.com/photos/gcO3Owmitoc', published: '2025-10-18' },
+  hellebore: { photographer: 'Z N', handle: 'znphotogarphy', source: 'https://unsplash.com/photos/PnB3RAYdO0w', published: '2024-08-03' },
 };
 
 export const photoSrc = (plantId: string) => `photos/${plantId}.jpg`;
