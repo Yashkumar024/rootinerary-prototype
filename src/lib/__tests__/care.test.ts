@@ -99,6 +99,18 @@ describe('winter survival outdoors (cold limits from Wikipedia)', () => {
     expect(outside('snake-plant', 'berlin', ['indoor'], 'medium').level).toBe('great');
   });
 
+  it('offers several real choices on a Berlin balcony, in sun and in shade', () => {
+    for (const light of ['sun', 'medium'] as const) {
+      const good = PLANTS.filter((p) => /great|good/.test(assessPlant(p, prefs({ location: loc('berlin'), spaces: ['balcony'], light })).level));
+      expect(good.length, light).toBeGreaterThanOrEqual(4);
+      for (const p of good) expect(p.minTempC, p.id).toBeLessThanOrEqual(-5);
+    }
+  });
+
+  it('suggests winter-flowering Christmas rose for a shady balcony in a cold place', () => {
+    expect(outside('hellebore', 'toronto', ['balcony'], 'medium').level).toBe('great');
+  });
+
   it('gives every plant a cold limit', () => {
     for (const p of PLANTS) expect(typeof p.minTempC, p.id).toBe('number');
   });

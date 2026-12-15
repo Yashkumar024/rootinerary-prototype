@@ -58,7 +58,7 @@ The real questions are local ones. Will this survive on my balcony in January? I
 | `src/lib/care.ts` | Plant fit scoring and the single watering interval used everywhere |
 | `src/lib/schedule.ts` | The two week care plan around your check-in days |
 | `src/lib/platform.ts`, `src/ios.css` | iPhone styling and haptics |
-| `src/data/` | 19 plants, six climates, sample shops, photo credits |
+| `src/data/` | 25 plants, six climates, sample shops, photo credits |
 
 ## What I'd do next
 
