@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { PRESET_LOCATIONS } from '../../data/locations';
+import { CLIMATE_SEASONS, PRESET_LOCATIONS, locationZone, zoneFromC, zoneLowC } from '../../data/locations';
 import { PLANTS, plantById } from '../../data/plants';
 import { DEFAULT_PREFS } from '../store';
-import type { Prefs } from '../../types';
-import { assessPlant, estimateIndoorAir, everyDaysText, outdoorAir, waterInterval } from '../care';
+import type { LocationInfo, Prefs, Space } from '../../types';
+import { assessPlant, rankPlants, estimateIndoorAir, everyDaysText, outdoorAir, waterInterval } from '../care';
 
 const loc = (id: string) => PRESET_LOCATIONS.find((l) => l.id === id)!;
 const prefs = (p: Partial<Prefs>): Prefs => ({ ...DEFAULT_PREFS, ...p });
@@ -61,57 +61,138 @@ describe('everyDaysText', () => {
   });
 });
 
-describe('winter survival outdoors (cold limits from Wikipedia)', () => {
-  const outside = (id: string, place: string, spaces: Prefs['spaces'], light: Prefs['light'] = 'sun') =>
-    assessPlant(plantById(id)!, prefs({ location: loc(place), spaces, light }));
+/** A place built from weather-record values, like the ones a place search produces. */
+const place = (name: string, coldestNight: number, warmestMonth: number, climate: LocationInfo['climate'], lat = 45): LocationInfo => ({
+  id: name,
+  name,
+  region: '',
+  climate,
+  lat,
+  lon: 0,
+  seasons: CLIMATE_SEASONS[climate],
+  coldestNight,
+  warmestMonth,
+});
+const ANTARCTICA = place('McMurdo Station', -46, -6, 'polar', -77.8);
+const fits = (location: LocationInfo, spaces: Space[], light: Prefs['light'] = 'sun') =>
+  rankPlants(PLANTS, prefs({ location, spaces, light })).filter(({ a }) => a.level === 'great' || a.level === 'good');
 
-  it('never calls a frost tender plant a good fit on a balcony with frosty winters', () => {
-    for (const place of ['berlin', 'toronto', 'london']) {
-      for (const p of PLANTS.filter((x) => x.minTempC > 0)) {
-        const a = assessPlant(p, prefs({ location: loc(place), spaces: ['balcony'], light: 'sun' }));
-        expect(a.level, `${p.id} in ${place}`).not.toMatch(/great|good/);
+describe('hardiness zones', () => {
+  it('converts temperatures to USDA zones', () => {
+    expect(zoneFromC(-17.8)).toBeCloseTo(7, 1); // 0 °F is the bottom of 7a
+    expect(zoneFromC(-1.1)).toBeCloseTo(10, 1); // 30 °F is the bottom of 10a
+    expect(zoneLowC(9)).toBeCloseTo(-6.7, 1);
+  });
+
+  it('gives every plant a sensible zone range and a source', () => {
+    for (const p of PLANTS) {
+      expect(p.zones[0], p.id).toBeLessThan(p.zones[1]);
+      expect(p.zones[0], p.id).toBeGreaterThanOrEqual(1);
+      expect(p.zones[1], p.id).toBeLessThanOrEqual(13);
+      expect(p.zoneSource.length, p.id).toBeGreaterThan(10);
+    }
+  });
+});
+
+describe('outdoor suggestions follow hardiness', () => {
+  it('suggests nothing outside in Antarctica, in any light', () => {
+    for (const light of ['sun', 'bright', 'medium', 'low'] as const) {
+      expect(fits(ANTARCTICA, ['balcony'], light)).toEqual([]);
+      expect(fits(ANTARCTICA, ['outdoor'], light)).toEqual([]);
+    }
+    const a = assessPlant(plantById('lavender')!, prefs({ location: ANTARCTICA, spaces: ['outdoor'] }));
+    expect(a.cautions.join(' ')).toMatch(/even in summer/);
+  });
+
+  it('still suggests houseplants indoors in Antarctica, with a grow light for sun lovers', () => {
+    const indoor = fits(ANTARCTICA, ['indoor'], 'bright');
+    expect(indoor.length).toBeGreaterThan(3);
+    const aloe = assessPlant(plantById('aloe')!, prefs({ location: ANTARCTICA, spaces: ['indoor'], light: 'bright' }));
+    expect(aloe.cautions.join(' ')).toMatch(/grow light/);
+  });
+
+  it('never suggests a frost tender plant outside or on a balcony in Toronto', () => {
+    for (const spaces of [['balcony'], ['outdoor'], ['balcony', 'outdoor']] as Space[][]) {
+      for (const light of ['sun', 'bright', 'medium'] as const) {
+        for (const { plant, a } of fits(loc('toronto'), spaces, light)) {
+          expect(plant.zones[0], `${plant.id} ${spaces} ${light}`).toBeLessThanOrEqual(6);
+          expect(a.placement).not.toBe('indoor');
+        }
+      }
+    }
+    const jasmine = assessPlant(plantById('mogra')!, prefs({ location: loc('toronto'), spaces: ['balcony'] }));
+    const hibiscus = assessPlant(plantById('hibiscus')!, prefs({ location: loc('toronto'), spaces: ['balcony'] }));
+    expect(jasmine.level).toBe('poor');
+    expect(hibiscus.level).not.toMatch(/great|good/);
+    expect(hibiscus.cautions.join(' ')).toMatch(/indoors before the first frost/);
+  });
+
+  it('asks for two zones of margin for plants in pots', () => {
+    for (const { plant, a } of fits(loc('toronto'), ['balcony'])) {
+      if (a.level === 'great') expect(plant.zones[0] + 2, plant.id).toBeLessThanOrEqual(locationZone(loc('toronto')));
+    }
+  });
+
+  it('checks every plant against every zone: a good fit outside is always inside its zone range', () => {
+    for (let night = -45; night <= 22; night += 3) {
+      const climate = night < -10 ? 'cold-winter' : night < 0 ? 'temperate' : night < 12 ? 'hot-monsoon' : 'tropical-wet';
+      const where = place(`Test ${night}`, night, 24, climate);
+      const zone = locationZone(where);
+      for (const spaces of [['balcony'], ['outdoor']] as Space[][]) {
+        for (const { plant } of fits(where, spaces)) {
+          // Pots need up to two zones of extra margin, scaled by how far nights fall below 0 °C.
+          const margin = spaces[0] === 'balcony' ? Math.min(2, Math.max(0, -night / 5)) : 0;
+          expect(zone, `${plant.id} ${spaces} at ${night} °C`).toBeGreaterThanOrEqual(plant.zones[0] + margin);
+          expect(zone, `${plant.id} ${spaces} at ${night} °C`).toBeLessThanOrEqual(plant.zones[1] + 1.5);
+          // Frost tender plants are never a good fit where most winters bring frost.
+          if (plant.zones[0] >= 9) expect(night, `${plant.id} ${spaces}`).toBeGreaterThanOrEqual(0);
+        }
       }
     }
   });
 
-  it('explains the winter problem with the cold limit', () => {
-    const a = outside('hibiscus', 'berlin', ['balcony']);
-    expect(a.cautions.join(' ')).toMatch(/Won’t survive winter outside in Berlin.*10 °C/);
-  });
-
-  it('still recommends hardy lavender in Berlin', () => {
-    expect(outside('lavender', 'berlin', ['outdoor']).level).toBe('great');
-  });
-
-  it('never calls rosemary a great fit in Berlin, and asks for winter protection', () => {
-    const a = outside('rosemary', 'berlin', ['balcony']);
-    expect(a.level).not.toBe('great');
-    expect(a.cautions.join(' ')).toMatch(/wrap the pot/);
-  });
-
   it('keeps tropical favourites as great fits on a Hyderabad balcony', () => {
-    for (const id of ['hibiscus', 'mogra', 'curry-leaf', 'snake-plant']) {
-      expect(outside(id, 'uppal-hyderabad', ['balcony'], 'bright').level, id).toBe('great');
+    for (const id of ['hibiscus', 'mogra', 'curry-leaf', 'snake-plant', 'bougainvillea']) {
+      const a = assessPlant(plantById(id)!, prefs({ location: loc('uppal-hyderabad'), spaces: ['balcony'], size: 'large', light: id === 'snake-plant' ? 'bright' : 'sun' }));
+      expect(a.level, id).toBe('great');
     }
   });
 
-  it('keeps tropical plants fine indoors in Berlin', () => {
-    expect(outside('snake-plant', 'berlin', ['indoor'], 'medium').level).toBe('great');
+  it('does not suggest cool-climate plants outside in the tropics', () => {
+    for (const place of ['uppal-hyderabad', 'mumbai', 'singapore']) {
+      for (const id of ['lavender', 'hellebore', 'heuchera', 'thyme', 'sedum']) {
+        const a = assessPlant(plantById(id)!, prefs({ location: loc(place), spaces: ['balcony', 'outdoor'], light: 'sun' }));
+        expect(a.level, `${id} in ${place}`).not.toMatch(/great|good/);
+      }
+    }
   });
 
-  it('offers several real choices on a Berlin balcony, in sun and in shade', () => {
+  it('offers real choices on a Berlin balcony, all of them hardy', () => {
     for (const light of ['sun', 'medium'] as const) {
-      const good = PLANTS.filter((p) => /great|good/.test(assessPlant(p, prefs({ location: loc('berlin'), spaces: ['balcony'], light })).level));
-      expect(good.length, light).toBeGreaterThanOrEqual(4);
-      for (const p of good) expect(p.minTempC, p.id).toBeLessThanOrEqual(-5);
+      const good = fits(loc('berlin'), ['balcony'], light);
+      expect(good.length, light).toBeGreaterThanOrEqual(3);
+      for (const { plant } of good) expect(plant.zones[0], plant.id).toBeLessThanOrEqual(6);
     }
   });
 
-  it('suggests winter-flowering Christmas rose for a shady balcony in a cold place', () => {
-    expect(outside('hellebore', 'toronto', ['balcony'], 'medium').level).toBe('great');
+  it('keeps hardy lavender a great fit in the ground in Berlin', () => {
+    expect(assessPlant(plantById('lavender')!, prefs({ location: loc('berlin'), spaces: ['outdoor'], light: 'sun' })).level).toBe('great');
+  });
+});
+
+describe('ranking', () => {
+  it('does not put the same all-rounder first everywhere', () => {
+    const tops = new Set(
+      (['berlin', 'mumbai', 'jaipur', 'london', 'toronto', 'uppal-hyderabad'] as const).flatMap((id) =>
+        (['indoor', 'balcony', 'outdoor'] as Space[]).map((s) => rankPlants(PLANTS, prefs({ location: loc(id), spaces: [s], light: 'bright' }))[0].plant.id),
+      ),
+    );
+    expect(tops.size).toBeGreaterThanOrEqual(5);
   });
 
-  it('gives every plant a cold limit', () => {
-    for (const p of PLANTS) expect(typeof p.minTempC, p.id).toBe('number');
+  it('keeps sun lovers indoors in a cold-winter city below a perfect score', () => {
+    const a = assessPlant(plantById('hibiscus')!, prefs({ location: loc('toronto'), spaces: ['indoor'], light: 'bright' }));
+    expect(a.level).not.toBe('great');
+    expect(a.cautions.join(' ')).toMatch(/Winter light indoors is weak/);
   });
 });

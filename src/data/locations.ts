@@ -37,7 +37,49 @@ export const CLIMATES: Record<ClimateId, { label: string; description: string; e
     examples: 'e.g. Berlin, Toronto, Warsaw',
     group: 'cool',
   },
+  polar: {
+    label: 'Cold all year',
+    description: 'Even the warmest month stays below about 10 °C, too cold for plants to grow outside.',
+    examples: 'e.g. Antarctica, Svalbard, Greenland',
+    group: 'cool',
+  },
 };
+
+/**
+ * Typical coldest night of the year (°C) and warmest month (°C) for each climate, used only
+ * when someone describes their weather instead of picking a place. Real places use weather records.
+ */
+export const CLIMATE_TYPICAL: Record<ClimateId, { coldestNight: number; warmestMonth: number }> = {
+  'tropical-wet': { coldestNight: 16, warmestMonth: 30 },
+  'hot-monsoon': { coldestNight: 10, warmestMonth: 32 },
+  'hot-dry': { coldestNight: 2, warmestMonth: 34 },
+  mediterranean: { coldestNight: -2, warmestMonth: 24 },
+  temperate: { coldestNight: -7, warmestMonth: 18 },
+  'cold-winter': { coldestNight: -20, warmestMonth: 20 },
+  polar: { coldestNight: -40, warmestMonth: 3 },
+};
+
+/** USDA hardiness zone (7 = 7a, 7.5 = 7b) for an average yearly coldest night in °C. */
+export const zoneFromC = (c: number) => ((c * 9) / 5 + 32 + 60) / 10 + 1;
+
+/** Lowest temperature (°C) of a zone, e.g. 9 (9a) is about −6.7 °C. */
+export const zoneLowC = (zone: number) => (((zone - 1) * 10 - 60 - 32) * 5) / 9;
+
+/** Zone as gardeners write it, e.g. 6.3 → "6a", 6.6 → "6b". */
+export function zoneLabel(zone: number): string {
+  const z = Math.max(1, Math.min(13.99, zone));
+  return `${Math.floor(z)}${z - Math.floor(z) >= 0.5 ? 'b' : 'a'}`;
+}
+
+export function coldestNight(loc: LocationInfo): number {
+  return loc.coldestNight ?? CLIMATE_TYPICAL[loc.climate].coldestNight;
+}
+
+export function warmestMonth(loc: LocationInfo): number {
+  return loc.warmestMonth ?? CLIMATE_TYPICAL[loc.climate].warmestMonth;
+}
+
+export const locationZone = (loc: LocationInfo) => zoneFromC(coldestNight(loc));
 
 export const climateGroup = (c: ClimateId): ClimateGroup => CLIMATES[c].group;
 
@@ -85,6 +127,10 @@ export const CLIMATE_SEASONS: Record<ClimateId, Season[]> = {
     s('autumn', 'Autumn', [9, 10, 11], 'Shorter days. Bring tender plants inside before the first frost.', 1.25, 1.4),
     s('winter', 'Winter', [12, 1, 2], 'Low light and freezing nights. Indoor heating dries the air.', 1.5, 2.5),
   ],
+  polar: [
+    s('summer', 'Short summer', [6, 7, 8], 'Long or constant daylight, but still too cold outside. Plants live indoors.', 1.0, 1.0),
+    s('winter', 'Long winter', [9, 10, 11, 12, 1, 2, 3, 4, 5], 'Very short days or none at all. Indoor plants need a grow light and dry heated air slows them down.', 1.4, 1.4),
+  ],
 };
 
 /** Shift season months by six for the southern hemisphere. */
@@ -97,6 +143,11 @@ export function hemisphereSeasons(climate: ClimateId, southern: boolean): Season
   }));
 }
 
+/**
+ * Preset places. coldestNight is the 1995 to 2024 average of each year's coldest night and
+ * warmestMonth the 2021 to 2025 mean of the warmest month, both from Open-Meteo's ERA5 records,
+ * worked out the same way the app does for places people search for.
+ */
 export const PRESET_LOCATIONS: LocationInfo[] = [
   {
     id: 'uppal-hyderabad',
@@ -105,6 +156,8 @@ export const PRESET_LOCATIONS: LocationInfo[] = [
     climate: 'hot-monsoon',
     lat: 17.4058,
     lon: 78.5591,
+    coldestNight: 11.8,
+    warmestMonth: 30.3,
     seasons: CLIMATE_SEASONS['hot-monsoon'],
   },
   {
@@ -114,6 +167,8 @@ export const PRESET_LOCATIONS: LocationInfo[] = [
     climate: 'cold-winter',
     lat: 52.52,
     lon: 13.405,
+    coldestNight: -12.5,
+    warmestMonth: 20.2,
     seasons: CLIMATE_SEASONS['cold-winter'],
   },
   {
@@ -123,6 +178,8 @@ export const PRESET_LOCATIONS: LocationInfo[] = [
     climate: 'tropical-wet',
     lat: 19.076,
     lon: 72.8777,
+    coldestNight: 15.6,
+    warmestMonth: 29.8,
     seasons: CLIMATE_SEASONS['tropical-wet'],
   },
   {
@@ -132,6 +189,8 @@ export const PRESET_LOCATIONS: LocationInfo[] = [
     climate: 'hot-dry',
     lat: 26.9124,
     lon: 75.7873,
+    coldestNight: 3.7,
+    warmestMonth: 32.5,
     seasons: CLIMATE_SEASONS['hot-dry'],
   },
   {
@@ -141,6 +200,8 @@ export const PRESET_LOCATIONS: LocationInfo[] = [
     climate: 'tropical-wet',
     lat: 1.3521,
     lon: 103.8198,
+    coldestNight: 22.6,
+    warmestMonth: 27.4,
     seasons: [
       s('hot', 'Warm, showery months', [2, 3, 4, 5, 6, 7, 8, 9, 10], 'Hot and humid with afternoon storms. Shade from midday sun.', 0.85, 0.8),
       s('monsoon', 'Northeast monsoon', [11, 12, 1], 'Long spells of rain. Make sure pots drain freely.', 1.2, 1.8),
@@ -153,6 +214,8 @@ export const PRESET_LOCATIONS: LocationInfo[] = [
     climate: 'mediterranean',
     lat: 38.7223,
     lon: -9.1393,
+    coldestNight: 3.8,
+    warmestMonth: 22.7,
     seasons: CLIMATE_SEASONS.mediterranean,
   },
   {
@@ -162,6 +225,8 @@ export const PRESET_LOCATIONS: LocationInfo[] = [
     climate: 'temperate',
     lat: 51.5072,
     lon: -0.1276,
+    coldestNight: -5,
+    warmestMonth: 18.8,
     seasons: CLIMATE_SEASONS.temperate,
   },
   {
@@ -171,6 +236,8 @@ export const PRESET_LOCATIONS: LocationInfo[] = [
     climate: 'temperate',
     lat: -37.8136,
     lon: 144.9631,
+    coldestNight: 0.4,
+    warmestMonth: 20.6,
     seasons: hemisphereSeasons('temperate', true),
   },
   {
@@ -180,6 +247,8 @@ export const PRESET_LOCATIONS: LocationInfo[] = [
     climate: 'cold-winter',
     lat: 43.6532,
     lon: -79.3832,
+    coldestNight: -20.4,
+    warmestMonth: 22.1,
     seasons: CLIMATE_SEASONS['cold-winter'].map((season) =>
       season.key === 'winter'
         ? { ...season, months: [12, 1, 2, 3], summary: 'Long, snowy and well below freezing. Most plants live indoors.' }

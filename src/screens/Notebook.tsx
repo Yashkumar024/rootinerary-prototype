@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Icon } from '../components/Icon';
 import { PlantArt } from '../components/PlantArt';
 import { plantById, PLANTS } from '../data/plants';
-import { assessPlant } from '../lib/care';
+import { rankPlants } from '../lib/care';
 import { relativeDay } from '../lib/dates';
 import { HEALTH_LABEL, SPACE_LABEL, TASK_LABEL } from '../lib/labels';
 import { buildPlan } from '../lib/schedule';
@@ -18,7 +18,8 @@ export function Notebook() {
 
   const starters = useMemo(
     () =>
-      PLANTS.map((p) => ({ p, a: assessPlant(p, state.prefs) }))
+      rankPlants(PLANTS, state.prefs)
+        .map(({ plant, a }) => ({ p: plant, a }))
         .filter(({ a }) => a.level === 'great')
         .sort((x, y) => Number(x.p.difficulty !== 'easy') - Number(y.p.difficulty !== 'easy'))
         .slice(0, 3),

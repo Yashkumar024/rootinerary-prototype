@@ -24,6 +24,10 @@ export interface ClimateNormals {
   rain: number[];
   /** Mean relative humidity for each month, % */
   humidity: number[];
+  /** Average of each year's coldest night, °C (what USDA hardiness zones are based on) */
+  coldestNight?: number;
+  /** Set when coldestNight comes from the 30-year record rather than these years */
+  coldestNightYears?: number;
   years: [number, number];
 }
 
@@ -60,13 +64,23 @@ export async function fetchNormals(lat: number, lon: number, signal?: AbortSigna
   const first = last - 4;
   const url =
     `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}` +
-    `&start_date=${first}-01-01&end_date=${last}-12-31&daily=temperature_2m_mean,precipitation_sum,relative_humidity_2m_mean&timezone=GMT`;
-  const res = await fetch(url, { signal });
+    `&start_date=${first}-01-01&end_date=${last}-12-31&daily=temperature_2m_mean,temperature_2m_min,precipitation_sum,relative_humidity_2m_mean&timezone=GMT`;
+  // Give up after 30 seconds rather than leaving someone waiting on a slow weather service.
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), 30000);
+  signal?.addEventListener('abort', () => timeout.abort());
+  let res: Response;
+  try {
+    res = await fetch(url, { signal: timeout.signal });
+  } finally {
+    clearTimeout(timer);
+  }
   if (!res.ok) throw new Error(`Weather records failed (${res.status})`);
   const { daily } = (await res.json()) as {
     daily: {
       time: string[];
       temperature_2m_mean: (number | null)[];
+      temperature_2m_min?: (number | null)[];
       precipitation_sum: (number | null)[];
       relative_humidity_2m_mean?: (number | null)[];
     };
@@ -92,6 +106,7 @@ export async function fetchNormals(lat: number, lon: number, signal?: AbortSigna
     temp: sums.map((s) => (s.n ? s.t / s.n : NaN)),
     rain: sums.map((s) => s.p / years),
     humidity: sums.map((s) => (s.hn ? s.h / s.hn : NaN)),
+    coldestNight: daily.temperature_2m_min ? averageYearlyMinimum(daily.time, daily.temperature_2m_min) : undefined,
     years: [first, last],
   };
 }
@@ -104,6 +119,8 @@ export function classifyClimate(n: ClimateNormals): ClimateId {
   const summerMonths = warmestMonths(n.temp, 3);
   const summerRain = summerMonths.reduce((a, m) => a + n.rain[m], 0);
 
+  // Below about 10 °C in the warmest month nothing grows outside (the same limit that sets the tree line).
+  if (warmest < 10) return 'polar';
   if (coldest <= 3.5) return 'cold-winter';
   if (annual < 400 && warmest >= 24) return 'hot-dry';
   if (coldest >= 18) {
@@ -208,7 +225,11 @@ export function describeNormals(n: ClimateNormals): string {
   const rain = Math.round(n.rain.reduce((a, b) => a + b, 0) / 10) * 10;
   const hum = humidityRange(n);
   const humText = hum ? `, humidity ${hum.driest} to ${hum.wettest}%` : '';
-  return `Monthly averages ${lo} to ${hi} °C, about ${rain.toLocaleString()} mm of rain a year${humText} (records from ${n.years[0]} to ${n.years[1]})`;
+  const night =
+    n.coldestNight != null
+      ? `, coldest night of the year about ${Math.round(n.coldestNight)} °C${n.coldestNightYears ? ` (${n.coldestNightYears}-year average)` : ''}`
+      : '';
+  return `Monthly averages ${lo} to ${hi} °C${night}, about ${rain.toLocaleString()} mm of rain a year${humText} (records from ${n.years[0]} to ${n.years[1]})`;
 }
 
 export function humidityRange(n: ClimateNormals): { driest: number; wettest: number } | undefined {
@@ -217,8 +238,47 @@ export function humidityRange(n: ClimateNormals): { driest: number; wettest: num
   return { driest: Math.round(Math.min(...h)), wettest: Math.round(Math.max(...h)) };
 }
 
+/**
+ * Average of each year's coldest night over 30 years, the measure USDA hardiness zones use.
+ * A short run of mild or harsh winters would shift the zone, so this asks for 30 years of nightly
+ * lows only (a small download). Returns undefined if the request fails.
+ */
+export async function fetchColdestNight(lat: number, lon: number, signal?: AbortSignal): Promise<number | undefined> {
+  const last = new Date().getFullYear() - 1;
+  const url =
+    `https://archive-api.open-meteo.com/v1/archive?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}` +
+    `&start_date=${last - 29}-01-01&end_date=${last}-12-31&daily=temperature_2m_min&timezone=GMT`;
+  const timeout = new AbortController();
+  const timer = setTimeout(() => timeout.abort(), 30000);
+  signal?.addEventListener('abort', () => timeout.abort());
+  try {
+    const res = await fetch(url, { signal: timeout.signal });
+    if (!res.ok) return undefined;
+    const { daily } = (await res.json()) as { daily: { time: string[]; temperature_2m_min: (number | null)[] } };
+    return averageYearlyMinimum(daily.time, daily.temperature_2m_min);
+  } catch {
+    return undefined;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Lowest value in each calendar year, averaged across the years. */
+export function averageYearlyMinimum(time: string[], values: (number | null)[]): number | undefined {
+  const yearMin = new Map<string, number>();
+  time.forEach((day, i) => {
+    const v = values[i];
+    if (v != null) yearMin.set(day.slice(0, 4), Math.min(yearMin.get(day.slice(0, 4)) ?? Infinity, v));
+  });
+  return yearMin.size ? [...yearMin.values()].reduce((a, b) => a + b, 0) / yearMin.size : undefined;
+}
+
 export async function locationFromPlace(place: PlaceResult, signal?: AbortSignal): Promise<LocationInfo> {
-  const normals = await fetchNormals(place.lat, place.lon, signal);
+  const [normals, longRun] = await Promise.all([fetchNormals(place.lat, place.lon, signal), fetchColdestNight(place.lat, place.lon, signal)]);
+  if (longRun != null) {
+    normals.coldestNight = longRun;
+    normals.coldestNightYears = 30;
+  }
   const climate = classifyClimate(normals);
   return {
     id: `geo-${place.id}`,
@@ -230,6 +290,8 @@ export async function locationFromPlace(place: PlaceResult, signal?: AbortSignal
     seasons: seasonsFromNormals(climate, normals, place.lat),
     climateNote: describeNormals(normals),
     humidity: humidityRange(normals),
+    coldestNight: normals.coldestNight != null ? Math.round(normals.coldestNight * 10) / 10 : undefined,
+    warmestMonth: Math.round(Math.max(...normals.temp) * 10) / 10,
   };
 }
 

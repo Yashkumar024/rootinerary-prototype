@@ -53,3 +53,10 @@ describe('describeNormals', () => {
     expect(text).not.toMatch(/[–—]/);
   });
 });
+
+describe('polar places', () => {
+  it('classifies places with no warm month as polar', () => {
+    const mcmurdo = normals([-7, -14, -22, -27, -27, -26, -30, -31, -27, -22, -14, -6], [20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20, 20]);
+    expect(classifyClimate(mcmurdo)).toBe('polar');
+  });
+});

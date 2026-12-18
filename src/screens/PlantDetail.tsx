@@ -3,7 +3,7 @@ import { Icon } from '../components/Icon';
 import { PlantArt } from '../components/PlantArt';
 import { PHOTOS, profileUrl } from '../data/photos';
 import { FitBadge, SaveButton } from '../components/ui';
-import { monthRange, seasonFor } from '../data/locations';
+import { locationZone, monthRange, seasonFor, zoneLabel } from '../data/locations';
 import { plantById } from '../data/plants';
 import { assessPlant, everyDaysText, feedingActive, waterInterval } from '../lib/care';
 import { CHECK_GAP, CHECK_LABEL, DIFFICULTY_HINT, DIFFICULTY_LABEL, HUMIDITY_NEED_HINT, HUMIDITY_NEED_LABEL, LIGHT_LABEL, PLANT_SIZE_HINT, SIZE_LABEL, SPACE_LABEL } from '../lib/labels';
@@ -156,7 +156,16 @@ export function PlantDetail({ id }: { id: string }) {
             </dd>
           </div>
           <div>
-            <dt>Cold limit</dt>
+            <dt>Outdoors all year</dt>
+            <dd>
+              Hardiness zones {zoneLabel(plant.zones[0])} to {plant.zones[1] >= 13 ? '13' : zoneLabel(plant.zones[1])}
+              <span className="dd-sub">
+                {prefs.location.name.split(',')[0]} is about zone {zoneLabel(locationZone(prefs.location))}. In pots, allow two zones of margin. Source: {plant.zoneSource}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Keep it above</dt>
             <dd>
               About {plant.minTempC} °C
               <span className="dd-sub">

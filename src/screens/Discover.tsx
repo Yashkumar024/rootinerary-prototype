@@ -6,7 +6,7 @@ import { HomeLink } from '../components/HomeLink';
 import { ChipGroup } from '../components/ui';
 import { seasonFor } from '../data/locations';
 import { PLANTS } from '../data/plants';
-import { assessPlant, waterInterval } from '../lib/care';
+import { assessPlant, rankPlants, waterInterval } from '../lib/care';
 import { relativeDay } from '../lib/dates';
 import { CHECK_GAP, CHECK_LABEL, DIFFICULTY_LABEL, LIGHT_LABEL, SIZE_LABEL, SPACE_LABEL, TASK_LABEL } from '../lib/labels';
 import { buildPlan } from '../lib/schedule';
@@ -36,10 +36,7 @@ export function Discover() {
   const city = prefs.location.name.split(',')[0];
   const season = seasonFor(prefs.location, new Date());
 
-  const assessed = useMemo(
-    () => PLANTS.map((p) => ({ plant: p, a: assessPlant(p, prefs) })).sort((x, y) => y.a.score - x.a.score || x.plant.name.localeCompare(y.plant.name)),
-    [prefs],
-  );
+  const assessed = useMemo(() => rankPlants(PLANTS, prefs), [prefs]);
 
   const results = assessed.filter(({ plant, a }) => {
     const q = query.trim().toLowerCase();
@@ -59,7 +56,10 @@ export function Discover() {
   // Featured card: the next plant in your notebook that needs something, or the top pick.
   const plan = useMemo(() => buildPlan(state, new Date(), 30), [state]);
   const nextTask = plan.find((t) => !t.done);
+  // Only feature a top pick that really fits; never push a plant that would struggle.
+  const topFits = assessed[0].a.level === 'great' || assessed[0].a.level === 'good';
   const featuredPlant = nextTask ? nextTask.plant : assessed[0].plant;
+  const showFeature = !!nextTask || topFits;
   const featuredA = assessPlant(featuredPlant, prefs);
   const featuredEntry = nextTask?.entry;
   const featuredWater = waterInterval(featuredPlant, featuredEntry?.placement ?? featuredA.placement, prefs.location, new Date(), featuredEntry?.waterAdjust ?? 0);
@@ -171,7 +171,7 @@ export function Discover() {
         </section>
       )}
 
-      {!query && where === 'any' && activeFilters === 0 && (
+      {showFeature && !query && where === 'any' && activeFilters === 0 && (
         <a className="feature-card" href={`#/plant/${featuredPlant.id}`}>
           <div className="feature-art" style={{ background: featuredPlant.art.tint }}>
             <PlantArt art={featuredPlant.art} seed={featuredPlant.id} />
@@ -216,7 +216,24 @@ export function Discover() {
           </button>
         </div>
 
-        {results.length === 0 ? (
+        {results.length === 0 && !topFits && !query ? (
+          <div className="empty">
+            <h3>Nothing fits well in this setup</h3>
+            <p>
+              {prefs.spaces.includes('indoor')
+                ? `None of these plants suit ${prefs.spaces.length > 1 ? 'these spaces' : 'this space'} in ${city}.`
+                : `${city} is too cold or harsh for these plants to live ${prefs.spaces.map((s) => (s === 'balcony' ? 'on a balcony' : 'outdoors')).join(' or ')} all year. Most of them do well indoors.`}
+            </p>
+            <div className="empty-actions">
+              <a className="btn btn-dark" href="#/setup/spaces">
+                Change my spaces
+              </a>
+              <button type="button" className="btn btn-ghost" onClick={() => setOnlyGood(false)}>
+                See all plants
+              </button>
+            </div>
+          </div>
+        ) : results.length === 0 ? (
           <div className="empty">
             <h3>No plants match all of these choices</h3>
             <p>Try removing a filter{onlyGood ? ', or see all plants including ones that would need a little extra help' : ''}.</p>

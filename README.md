@@ -26,13 +26,15 @@ The real questions are local ones. Will this survive on my balcony in January? I
 ## What it does
 
 1. **Asks where you live, in your own words.** A city, a neighbourhood or a full address all work. The place is matched with OpenStreetMap, and its climate comes from five years of daily weather records (temperature, rain and humidity).
-2. **Works out your climate and seasons.** Each place is put into one of six climates. For warm places, seasons come from that place's own rainfall, so the monsoon lands in the right months for Mumbai and the rainy season lands in October to December for Chennai.
-3. **Scores every plant against your setup.** Space, light, climate, winter cold, humidity, how often you check in, and size. Each plant gets a plain reason for why it fits, and a caution when something is a stretch.
+2. **Works out your hardiness zone, climate and seasons.** The hardiness zone comes from the average of each year's coldest night over 30 years, the same measure the USDA zone map uses. Each place is also put into one of seven climates, including "cold all year" for places like Antarctica where nothing grows outside. For warm places, seasons come from that place's own rainfall, so the monsoon lands in the right months for Mumbai and the rainy season lands in October to December for Chennai.
+3. **Scores every plant against your setup.** Space, light, hardiness, summer heat, humidity, how often you check in, and size. Each plant gets a plain reason for why it fits, and a caution when something is a stretch.
 4. **Turns saved plants into a care plan.** Watering changes with the season, and tasks move to the days you said you're around.
 
 ## Design decisions
 
 **Location is typed, not tracked.** The first version offered preset cities, which left out anyone not on the list, so it became a single question: "Where do you live?" Using your current location is offered, but only when you tap it, and only what you type (or your position, if you choose) is ever sent anywhere.
+
+**Outdoor suggestions follow hardiness zones, not guesses.** Each plant carries the zone range published by NC State Extension (or Missouri Botanical Garden, University of Florida and Cornell where NC State has no page), and each place gets its own zone from weather records. Plants in pots get up to two zones of extra margin, because potted roots freeze far more easily than roots in the ground, as Penn State and Illinois Extension advise. Frost tender plants are never suggested outside where most winters bring frost, cool-climate plants are kept out of tropical heat, and places with no warm month get no outdoor suggestions at all. Tests check every plant against every zone from −45 °C to tropical.
 
 **Humidity matters more than plant apps admit.** Aloe and a Boston fern can both "like bright light", but only one survives a centrally heated flat in winter. Indoor air is estimated from the climate (heating dries the air, so cold winter climates count as dry indoors) and from the driest month in the weather records. You can override it if you run a humidifier.
 
@@ -49,7 +51,7 @@ The real questions are local ones. Will this survive on my balcony in January? I
 - **React 19, TypeScript and Vite.** No UI library; components and the plant fit logic are hand written.
 - **Capacitor** wraps the same code as native iOS and Android projects, and it's also an installable web app with an offline cache.
 - **Free, keyless data.** OpenStreetMap Nominatim for place search (only on submit, per its usage policy) and Open-Meteo for weather history. No API keys, no backend.
-- **Tested logic.** Vitest covers climate classification, season detection, humidity scoring, watering intervals and the care schedule (`npm test`).
+- **Tested logic.** Vitest covers hardiness zones for every plant across every zone, climate classification, season detection, humidity scoring, watering intervals and the care schedule (`npm test`).
 - **Accessible.** Keyboard and screen reader friendly, visible focus, a skip link, focus moved to each new page heading, labelled photos, and support for Reduce Motion and Reduce Transparency.
 
 | Where | What |
@@ -58,7 +60,7 @@ The real questions are local ones. Will this survive on my balcony in January? I
 | `src/lib/care.ts` | Plant fit scoring and the single watering interval used everywhere |
 | `src/lib/schedule.ts` | The two week care plan around your check-in days |
 | `src/lib/platform.ts`, `src/ios.css` | iPhone styling and haptics |
-| `src/data/` | 25 plants, six climates, sample shops, photo credits |
+| `src/data/` | 25 plants with hardiness zones, seven climates, sample shops, photo credits |
 
 ## What I'd do next
 
@@ -89,4 +91,4 @@ Before publishing, change `appId` in `capacitor.config.ts` to a reverse domain n
 
 ## Credits
 
-Plant photos are from Unsplash photographers, used under the [Unsplash License](https://unsplash.com/license). Each one is credited in the app and listed in [public/photos/CREDITS.md](public/photos/CREDITS.md). Place search by [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, and weather data by [Open-Meteo](https://open-meteo.com/). Each plant's cold limit and native climate were checked against its Wikipedia article.
+Plant photos are from Unsplash photographers, used under the [Unsplash License](https://unsplash.com/license). Each one is credited in the app and listed in [public/photos/CREDITS.md](public/photos/CREDITS.md). Place search by [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, and weather data by [Open-Meteo](https://open-meteo.com/). Hardiness zones come from the NC State Extension Plant Toolbox, Missouri Botanical Garden, University of Florida IFAS and Cornell Botanic Gardens, with cold limits checked against Wikipedia.

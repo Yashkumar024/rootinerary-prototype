@@ -12,7 +12,8 @@ export type ClimateId =
   | 'hot-dry'
   | 'mediterranean'
   | 'temperate'
-  | 'cold-winter';
+  | 'cold-winter'
+  | 'polar';
 
 export type ClimateGroup = 'warm' | 'cool';
 
@@ -39,6 +40,13 @@ export interface LocationInfo {
   custom?: boolean;
   /** Set when the climate was worked out from weather records for a looked-up place */
   climateNote?: string;
+  /**
+   * Average of each year's coldest night (°C), the measure behind USDA hardiness zones.
+   * Worked out from weather records for looked-up places; typical values otherwise.
+   */
+  coldestNight?: number;
+  /** Mean temperature of the warmest month (°C) */
+  warmestMonth?: number;
   /** Monthly mean outdoor relative humidity (%) from weather records */
   humidity?: { driest: number; wettest: number };
 }
@@ -94,8 +102,13 @@ export interface Plant {
   humidity: HumidityNeed;
   /** Lowest temperature (°C) it takes without damage, from Wikipedia where it gives one */
   minTempC: number;
-  /** Climates where it can live outdoors all year */
-  outdoorClimates: ClimateId[];
+  /**
+   * USDA hardiness zones where it lives outdoors all year, planted in the ground
+   * (7 = 7a, 7.5 = 7b). The upper end marks winters too warm or summers too hot for it.
+   */
+  zones: [number, number];
+  /** Where the zone range comes from */
+  zoneSource: string;
   needsShelter?: boolean;
   feedEveryDays: number | null;
   feedPausedIn: SeasonKey[];
